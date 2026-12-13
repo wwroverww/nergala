@@ -1623,7 +1623,7 @@
 
     <script>
         (function () {
-            const SUPABASE_REST_URL = 'https://saeeksxainbscnawxuq.supabase.co/rest/v1';
+            const SUPABASE_REST_URL = 'https://saeeksxainbscnawxuqo.supabase.co/rest/v1';
             const SUPABASE_ANON_KEY = 'sb_publishable__RtoaXlgXLBXbt1MZevi9w_0rv66caC';
             const CASHER_PWD_MARKER = '__CASHER_PWD__:';
 
@@ -1717,17 +1717,31 @@
                 return '💨';
             }
 
+            function handleSupabaseError(err, actionLabel) {
+                console.error('Supabase error (' + actionLabel + '):', err);
+                const syncIcon = document.getElementById('cloudSyncIcon');
+                const syncText = document.getElementById('cloudSyncText');
+                if (syncIcon) syncIcon.textContent = '🔴';
+                if (syncText) syncText.textContent = 'هەڵەی سێرڤەر';
+                const msg = err && err.message ? err.message : 'Unknown error';
+                showToast('⚠️ لە Supabase پاشەکەوت نەکرا (' + actionLabel + '): ' + msg);
+            }
+
             async function supabaseRequest(endpoint, options = {}) {
-                const headers = Object.assign({
+                const baseHeaders = {
                     'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
                     'Content-Type': 'application/json',
                     'Prefer': 'return=representation'
-                }, options.headers || {});
+                };
+                if (!SUPABASE_ANON_KEY.startsWith('sb_')) {
+                    baseHeaders['Authorization'] = 'Bearer ' + SUPABASE_ANON_KEY;
+                }
+                const headers = Object.assign(baseHeaders, options.headers || {});
 
                 const response = await fetch(SUPABASE_REST_URL + endpoint, Object.assign({}, options, { headers }));
                 if (!response.ok) {
-                    throw new Error('Supabase HTTP ' + response.status);
+                    const errBody = await response.text().catch(() => '');
+                    throw new Error('HTTP ' + response.status + (errBody ? ' - ' + errBody : ''));
                 }
                 const text = await response.text();
                 return text ? JSON.parse(text) : null;
@@ -1918,7 +1932,20 @@
                         supabaseRequest('/staff?select=*&order=id.asc')
                     ]);
 
-                    if (Array.isArray(remoteHookahs) && remoteHookahs.length > 0) {
+                    if (Array.isArray(remoteHookahs) && remoteHookahs.length === 0) {
+                        for (const df of DEFAULT_FLAVORS) {
+                            await supabaseRequest('/hookahs', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    id: df.id,
+                                    name: df.name,
+                                    color: ledIdToHex(df.led),
+                                    total_stock: df.total,
+                                    available_stock: df.total
+                                })
+                            });
+                        }
+                    } else if (Array.isArray(remoteHookahs) && remoteHookahs.length > 0) {
                         const prevMap = new Map(flavors.map(f => [f.id, f]));
                         flavors = remoteHookahs.map((rh, idx) => {
                             const prev = prevMap.get(rh.id);
@@ -1962,7 +1989,14 @@
                         saveOrders();
                     }
 
-                    if (Array.isArray(remoteStaff) && remoteStaff.length > 0) {
+                    if (Array.isArray(remoteStaff) && remoteStaff.length === 0) {
+                        for (const dc of DEFAULT_CARRIERS) {
+                            await supabaseRequest('/staff', {
+                                method: 'POST',
+                                body: JSON.stringify({ name: dc })
+                            });
+                        }
+                    } else if (Array.isArray(remoteStaff) && remoteStaff.length > 0) {
                         const pwdRow = remoteStaff.find(r => String(r.name || '').startsWith(CASHER_PWD_MARKER));
                         if (pwdRow) {
                             casherPwdStaffRowId = pwdRow.id;
@@ -1988,8 +2022,10 @@
                         renderAll();
                     }
                 } catch (err) {
-                    if (syncIcon) syncIcon.textContent = '🟡';
-                    if (syncText) syncText.textContent = 'ناوخۆیی';
+                    console.error('Supabase sync error:', err);
+                    if (syncIcon) syncIcon.textContent = '🔴';
+                    if (syncText) syncText.textContent = 'پەیوەندی نییە';
+                    if (!silent) handleSupabaseError(err, 'هاوکاتکردن');
                 } finally {
                     isSyncing = false;
                 }
@@ -2477,7 +2513,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: nextAvailable })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'ناردنی ئۆردەر'); }
             }
 
             async function markOrderReturned(ord) {
@@ -2505,7 +2541,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: nextAvailable })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'هێنانەوەی نێرگەلە'); }
             }
 
             async function deleteOrderById(orderId) {
@@ -2528,7 +2564,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: nextAvailable })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'سڕینەوەی ئۆردەر'); }
             }
 
             // Return Modal: Interactive for BOTH Casher & Admin (with Edit/Delete for Admin)
@@ -2856,7 +2892,7 @@
                         renderAll();
                         try {
                             await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-                        } catch (e) {}
+                        } catch (e) { handleSupabaseError(e, 'سڕینەوەی نێرگەلە'); }
                     });
                 });
 
@@ -2884,7 +2920,7 @@
                         renderAdminManagementPanels();
                         try {
                             await supabaseRequest(`/staff?name=eq.${encodeURIComponent(target)}`, { method: 'DELETE' });
-                        } catch (e) {}
+                        } catch (e) { handleSupabaseError(e, 'سڕینەوەی کارمەند'); }
                     });
                 });
             }
@@ -3157,7 +3193,7 @@
                             casherPwdStaffRowId = created[0].id;
                         }
                     }
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'گۆڕینی وشەی نهێنی'); }
                 btn.disabled = false;
             });
 
@@ -3225,7 +3261,7 @@
                                 color: ledIdToHex(selectedNewLed)
                             })
                         });
-                    } catch (err) {}
+                    } catch (err) { handleSupabaseError(err, 'نوێکردنەوەی نێرگەلە'); }
                     return;
                 }
 
@@ -3265,7 +3301,7 @@
                             available_stock: addQty
                         })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'زیادکردنی نێرگەلە'); }
             });
 
             // Edit Flavor Image File & Reset Handlers
@@ -3330,7 +3366,7 @@
                             color: ledIdToHex(selectedEditLed)
                         })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'دەستکاریکردنی نێرگەلە'); }
             });
 
             document.getElementById('closeEditFlavorModalBtn').addEventListener('click', () => {
@@ -3402,7 +3438,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: availNow })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'دەستکاریکردنی ئۆردەر'); }
             });
 
             document.getElementById('closeEditOrderModalBtn').addEventListener('click', () => {
@@ -3440,7 +3476,7 @@
                             body: JSON.stringify({ available_stock: flv.total })
                         });
                     }
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'سفرکردنەوەی داتاکان'); }
                 btn.disabled = false;
             });
 
@@ -3469,7 +3505,7 @@
                         method: 'POST',
                         body: JSON.stringify({ name: staffName })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'زیادکردنی کارمەند'); }
             });
 
             // Admin Test Overdue Alert Button
