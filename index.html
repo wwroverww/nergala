@@ -249,11 +249,6 @@
             transition: transform 0.14s ease;
         }
 
-        .btn-return-hero.admin-readonly-hero {
-            background: linear-gradient(135deg, #1d4ed8, #2563eb);
-            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
-        }
-
         .btn-return-hero:active {
             transform: scale(0.98);
         }
@@ -359,14 +354,6 @@
             transform: scale(0.98);
         }
 
-        .hookah-card-wrap.view-only-card {
-            cursor: default;
-        }
-
-        .hookah-card-wrap.view-only-card:active {
-            transform: none;
-        }
-
         .hookah-card-wrap::before {
             content: "";
             position: absolute;
@@ -429,6 +416,14 @@
             align-items: center;
             justify-content: center;
             padding: 4px 0;
+        }
+
+        .custom-hookah-img {
+            width: 94px;
+            height: 112px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 2px solid #f59e0b;
         }
 
         .flavor-pill {
@@ -659,7 +654,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 720px;
+            min-width: 760px;
             text-align: right;
             font-size: 0.84rem;
         }
@@ -1013,6 +1008,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .return-item-card.clickable {
@@ -1032,6 +1028,8 @@
             font-size: 0.82rem;
             font-weight: 900;
             white-space: nowrap;
+            border: none;
+            cursor: pointer;
         }
 
         /* Full-Screen 12-Hour & 16-Hour Overdue Alert Modal */
@@ -1126,11 +1124,11 @@
 
             <div class="role-selector">
                 <button type="button" id="selectCasherBtn" class="role-btn active">
-                    <span style="font-size:1.6rem;"></span>
+                    <span style="font-size:1.6rem;">🧑‍💼</span>
                     <span>Casher (کاشێر)</span>
                 </button>
                 <button type="button" id="selectAdminBtn" class="role-btn">
-                    <span style="font-size:1.6rem;"></span>
+                    <span style="font-size:1.6rem;">🛡️</span>
                     <span>Admin (paiwast)</span>
                 </button>
             </div>
@@ -1168,20 +1166,25 @@
                     <span id="lockedTodayDate" dir="ltr">2026/12/13</span>
                 </div>
 
+                <button type="button" id="cloudSyncPillBtn" class="pill-btn" title="هاوکاتبوونی هەوری Supabase">
+                    <span id="cloudSyncIcon">🟢</span>
+                    <span id="cloudSyncText">سێرڤەر چالاکە</span>
+                </button>
+
                 <button type="button" id="switchAccountBtn" class="pill-btn role-badge-btn" title="گۆڕینی هەژمار">
                     <span id="activeRoleBadge">Casher</span>
                     <span>🔄 گۆڕینی هەژمار</span>
                 </button>
             </div>
 
-            <!-- Visible to BOTH Casher (Action) & Admin (View-Only Inspection) -->
+            <!-- Visible to BOTH Casher & Admin -->
             <button type="button" id="openReturnModalBtn" class="btn-return-hero">
                 <span id="heroReturnBtnTitle">🔄 هێنانەوەی نێرگەلە</span>
                 <span id="heroOutCountBadge" class="out-count-badge">٠ لە دەرەوەن</span>
             </button>
 
             <div id="adminViewOnlyBanner" class="admin-view-only-pill hidden">
-                <span>👁️ دۆخی چاودێری ئەدمین — دەتوانیت هەموو داتاکان و لیستی هێنانەوە ببینیت (بەبێ دەستکاریکردن)</span>
+                <span>🛡️ دۆخی دەسەڵاتی تەواوی ئەدمین — دەتوانیت نێرگەلە بنێریت، بیهێنیتەوە، وێنە و ڕەنگی LED و داتاکان بگۆڕیت</span>
             </div>
         </div>
 
@@ -1207,20 +1210,21 @@
             <div class="admin-header-banner">
                 <div>
                     <div style="font-size:1.15rem;font-weight:900;">🛡️ پانێڵی بەڕێوەبەر (Admin Dashboard)</div>
-                    <div style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">هەموو داتاکان بە هەمیشەیی پارێزراون و بە Refresh ناسڕێنەوە</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">هەموو داتاکان بە هەمیشەیی پارێزراون لەسەر سێرڤەری هەوری Supabase</div>
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                     <span class="tag tag-price" style="font-size:0.84rem;padding:6px 12px;">نرخی هەر نێرگەلەیەک: 12,000 دینار</span>
                     <button type="button" id="testOverdueAlertBtn" class="mini-action-btn" style="border-color:#ef4444;color:#ef4444;">🔔 تاقیکردنەوەی ئاگادارکردنەوە (١٢/١٦ کاتژمێر)</button>
+                    <button type="button" id="openResetAllModalBtn" class="mini-action-btn" style="border-color:#ef4444;background:rgba(239,68,68,0.14);color:#ef4444;">🔄 سفرکردنەوەی هەموو داتاکان (نوێکردنەوە)</button>
                 </div>
             </div>
 
-            <!-- Admin Management: Add/Edit Hookahs (with ALL LED Colors) & Manage Delivery Staff -->
+            <!-- Admin Management: Add/Edit Hookahs (with ALL LED Colors + Custom Images) & Casher Password + Manage Delivery Staff -->
             <div class="admin-mgmt-grid">
-                <!-- Card A: Add / Edit Hookah Flavors & Full LED Color Palette -->
+                <!-- Card A: Add / Edit Hookah Flavors, Images & Full LED Color Palette -->
                 <div class="mgmt-card">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                        <div style="font-size:1rem;font-weight:900;">💨 زیادکردن و دەستکاریکردنی نێرگەلە + ڕەنگی LED</div>
+                        <div style="font-size:1rem;font-weight:900;">💨 زیادکردن و دەستکاریکردنی نێرگەلە + وێنە + ڕەنگی LED</div>
                         <span class="tag tag-loc" id="totalFlavorsCountBadge">٥ جۆر</span>
                     </div>
                     <p style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">
@@ -1239,6 +1243,19 @@
                             </div>
                         </div>
 
+                        <div style="background:var(--bg-sub);padding:10px;border-radius:14px;border:1px solid var(--border-color);display:flex;flex-direction:column;gap:8px;">
+                            <label class="field-label" style="margin-bottom:0;">🖼️ وێنەی نێرگەلە (ئارەزوومەندانە - یان وێنە ئاڵتوونییەکە دەمێنێتەوە):</label>
+                            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                                <label class="mini-action-btn" style="background:#3b82f6;color:#ffffff;border:none;padding:8px 12px;">
+                                    📷 هەڵبژاردنی وێنە لە مۆبایل
+                                    <input type="file" id="newFlavorFileInput" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" id="resetNewFlavorImgBtn" class="mini-action-btn">✨ وێنە ئاڵتوونییەکە</button>
+                                <span id="newFlavorImgStatus" style="font-size:0.76rem;color:#10b981;font-weight:800;"></span>
+                            </div>
+                            <input type="url" id="newFlavorUrlInput" class="text-input" placeholder="یان لینکی وێنە لێرە دابنێ (https://...)..." style="padding:9px 12px;font-size:0.86rem;" dir="ltr">
+                        </div>
+
                         <div>
                             <label class="field-label">هەموو ڕەنگەکانی LED (ڕەنگی چوارچێوەکە دیاری بکە):</label>
                             <div id="newFlavorLedPalette" class="led-palette-grid"></div>
@@ -1248,27 +1265,48 @@
                     </form>
 
                     <div style="border-top:1px solid var(--border-color);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-                        <div style="font-size:0.84rem;font-weight:900;color:var(--text-muted);">دەستکاریکردنی ناو، ژمارە، و ڕەنگی LEDـی نێرگەلەکان:</div>
+                        <div style="font-size:0.84rem;font-weight:900;color:var(--text-muted);">دەستکاریکردنی وێنە، ناو، ژمارە، و ڕەنگی LEDـی نێرگەلەکان:</div>
                         <div id="adminFlavorManageList" style="display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;"></div>
                     </div>
                 </div>
 
-                <!-- Card B: Manage Delivery Staff -->
+                <!-- Card B: Casher Password Control + Manage Delivery Staff -->
                 <div class="mgmt-card">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                        <div style="font-size:1rem;font-weight:900;">🧑‍💼 بەڕێوەبردنی کارمەندەکانی گەیاندن</div>
-                        <span class="tag tag-user" id="staffCountBadge">٥ کارمەند</span>
+                    <!-- Casher Password Management (Exclusive to Admin) -->
+                    <div style="background:var(--bg-sub);border:1px solid var(--border-color);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="font-size:0.96rem;font-weight:900;">🔑 گۆڕینی وشەی نهێنی Casher (تەنها لای Admin)</div>
+                            <span class="tag tag-in">هاوکاتکراو</span>
+                        </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-card);padding:9px 12px;border-radius:12px;border:1px solid var(--border-color);">
+                            <span style="font-size:0.82rem;font-weight:800;color:var(--text-muted);">وشەی نهێنی کۆن / ئێستای Casher:</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span id="currentCasherPwdDisplay" dir="ltr" style="font-size:1.05rem;font-weight:900;color:#10b981;letter-spacing:0.08em;">123</span>
+                                <button type="button" id="toggleCasherPwdVisBtn" class="mini-action-btn" title="پیشاندان / شاردنەوە">🙈</button>
+                            </div>
+                        </div>
+                        <form id="changeCasherPwdForm" style="display:flex;gap:8px;">
+                            <input type="text" id="newCasherPwdInput" class="text-input" placeholder="وشەی نهێنی نوێ بۆ Casher..." autocomplete="off" dir="ltr">
+                            <button type="submit" id="saveCasherPwdBtn" class="btn-submit" style="flex:0 0 auto;padding:0 16px;background:#f59e0b;color:#000000;">💾 گۆڕین</button>
+                        </form>
                     </div>
-                    <p style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">
-                        هەر کارمەندێک لێرە زیادی بکەیت، ڕاستەوخۆ لای کاشێر لە کاتی ناردنی ئۆردەر دەردەکەوێت.
-                    </p>
 
-                    <form id="addStaffForm" style="display:flex;gap:8px;">
-                        <input type="text" id="newStaffNameInput" class="text-input" placeholder="ناوی کارمەندی نوێ..." autocomplete="off">
-                        <button type="submit" class="btn-submit" style="flex:0 0 auto;padding:0 18px;background:#10b981;color:#ffffff;">➕ زیادکردن</button>
-                    </form>
+                    <div style="border-top:1px solid var(--border-color);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                            <div style="font-size:1rem;font-weight:900;">🧑‍💼 بەڕێوەبردنی کارمەندەکانی گەیاندن</div>
+                            <span class="tag tag-user" id="staffCountBadge">٥ کارمەند</span>
+                        </div>
+                        <p style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">
+                            هەر کارمەندێک لێرە زیادی بکەیت، ڕاستەوخۆ لای کاشێر لە کاتی ناردنی ئۆردەر دەردەکەوێت.
+                        </p>
 
-                    <div id="adminStaffList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;"></div>
+                        <form id="addStaffForm" style="display:flex;gap:8px;">
+                            <input type="text" id="newStaffNameInput" class="text-input" placeholder="ناوی کارمەندی نوێ..." autocomplete="off">
+                            <button type="submit" class="btn-submit" style="flex:0 0 auto;padding:0 18px;background:#10b981;color:#ffffff;">➕ زیادکردن</button>
+                        </form>
+
+                        <div id="adminStaffList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1333,7 +1371,7 @@
             <!-- Full Orders Log Table -->
             <div class="panel-card">
                 <div class="panel-header">
-                    <div class="panel-title">📋 هەموو تۆمارەکانی فرۆشتن و گەڕانەوە (داتای هەمیشەیی)</div>
+                    <div class="panel-title">📋 هەموو تۆمارەکانی فرۆشتن و گەڕانەوە (دەستکاریکردن و کۆنتڕۆڵی ئەدمین)</div>
                     <span class="tag tag-in" id="totalRecordsBadge">کۆی تۆمار: 0</span>
                 </div>
                 <div class="table-scroll">
@@ -1349,6 +1387,7 @@
                                 <th>بەروار و کاتی ڕۆیشتن</th>
                                 <th>بەروار و کاتی هاتنەوە</th>
                                 <th>ماوەی دەرەوە / دۆخ</th>
+                                <th>کۆنتڕۆڵی ئەدمین</th>
                             </tr>
                         </thead>
                         <tbody id="ordersTableBody"></tbody>
@@ -1383,7 +1422,7 @@
         </div>
     </div>
 
-    <!-- Send Order Modal (Casher Only) -->
+    <!-- Send Order Modal (Casher & Admin) -->
     <div id="orderModal" class="modal-backdrop">
         <div class="modal-box">
             <div class="modal-head">
@@ -1435,7 +1474,7 @@
         </div>
     </div>
 
-    <!-- Return Hookah Modal (Casher = Interactive Return, Admin = View-Only Inspection) -->
+    <!-- Return Hookah Modal -->
     <div id="returnModal" class="modal-backdrop">
         <div class="modal-box">
             <div class="modal-head">
@@ -1459,11 +1498,11 @@
         </div>
     </div>
 
-    <!-- Admin Edit Flavor Modal (Name, Stock, & Full LED Color Palette) -->
+    <!-- Admin Edit Flavor Modal (Name, Stock, Custom Image & Full LED Color Palette) -->
     <div id="editFlavorModal" class="modal-backdrop">
         <div class="modal-box">
             <div class="modal-head">
-                <div style="font-size:1.1rem;font-weight:900;">✏️ دەستکاریکردنی نێرگەلە و ڕەنگی LED</div>
+                <div style="font-size:1.1rem;font-weight:900;">✏️ دەستکاریکردنی نێرگەلە، وێنە و ڕەنگی LED</div>
                 <button type="button" id="closeEditFlavorModalBtn" class="btn-close">✕</button>
             </div>
             <form id="editFlavorForm" style="display:flex;flex-direction:column;gap:12px;">
@@ -1475,6 +1514,20 @@
                     <label class="field-label" for="editFlavorQtyInput">کۆی ژمارەی دانەکان:</label>
                     <input type="number" id="editFlavorQtyInput" class="text-input" min="1" max="50" required>
                 </div>
+                <div style="background:var(--bg-sub);padding:12px;border-radius:14px;border:1px solid var(--border-color);display:flex;flex-direction:column;gap:10px;">
+                    <label class="field-label" style="margin-bottom:0;">🖼️ وێنەی نێرگەلە:</label>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div id="editFlavorImgPreview" style="width:64px;height:76px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"></div>
+                        <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+                            <label class="mini-action-btn" style="text-align:center;background:#10b981;color:#ffffff;border:none;padding:8px;">
+                                📷 هەڵبژاردنی وێنە لە مۆبایل
+                                <input type="file" id="editFlavorFileInput" accept="image/*" style="display:none;">
+                            </label>
+                            <button type="button" id="resetEditFlavorImgBtn" class="mini-action-btn">✨ گەڕانەوە بۆ وێنە ئاڵتوونییەکە</button>
+                        </div>
+                    </div>
+                    <input type="url" id="editFlavorUrlInput" class="text-input" placeholder="یان لینکی وێنە لێرە دابنێ (https://...)..." style="padding:9px 12px;font-size:0.86rem;" dir="ltr">
+                </div>
                 <div>
                     <label class="field-label">ڕەنگی LED هەڵبژێرە (هەموو ڕەنگەکان):</label>
                     <div id="editFlavorLedPalette" class="led-palette-grid"></div>
@@ -1484,6 +1537,68 @@
                     <button type="button" id="cancelEditFlavorModalBtn" class="btn-cancel">پاشگەزبوونەوە</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Admin Edit Order Modal -->
+    <div id="editOrderModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div style="font-size:1.1rem;font-weight:900;">✏️ دەستکاریکردنی ئۆردەر (Admin)</div>
+                <button type="button" id="closeEditOrderModalBtn" class="btn-close">✕</button>
+            </div>
+            <form id="editOrderForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="field-label" for="editOrderNameInput">ناو / ژمارەی ئۆردەر:</label>
+                    <input type="text" id="editOrderNameInput" class="text-input" required>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                    <div>
+                        <label class="field-label" for="editOrderCarrierSelect">کارمەند:</label>
+                        <select id="editOrderCarrierSelect" class="text-input"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="editOrderStatusSelect">دۆخی نێرگەلە:</label>
+                        <select id="editOrderStatusSelect" class="text-input">
+                            <option value="OUT">لە دەرەوەیە (OUT)</option>
+                            <option value="RETURNED">گەڕاوەتەوە (RETURNED)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                    <div>
+                        <label class="field-label" for="editOrderAptSelect">بینا (شوقە):</label>
+                        <select id="editOrderAptSelect" class="text-input"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="editOrderFloorSelect">نهۆم:</label>
+                        <select id="editOrderFloorSelect" class="text-input"></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="editOrderDoorInput">دەرگا:</label>
+                        <input type="text" id="editOrderDoorInput" class="text-input" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-submit" style="background:#10b981;color:#ffffff;">💾 پاشەکەوتکردن</button>
+                    <button type="button" id="cancelEditOrderModalBtn" class="btn-cancel">پاشگەزبوونەوە</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset All Data Confirmation Modal -->
+    <div id="resetAllModal" class="modal-backdrop">
+        <div class="modal-box" style="max-width:420px;text-align:center;">
+            <div style="font-size:2.4rem;">🔄⚠️</div>
+            <div style="font-size:1.15rem;font-weight:900;color:#ef4444;">سفرکردنەوەی هەموو داتاکان (نوێکردنەوە)</div>
+            <p style="font-size:0.9rem;color:var(--text-muted);font-weight:700;line-height:1.6;">
+                ئایا دڵنیایت دەتەوێت هەموو تۆمارەکان و فرۆشتنەکان بسڕیتەوە و هەموو نێرگەلەکان بگەڕێنیتەوە دۆخی سەرەتا؟
+            </p>
+            <div class="modal-actions">
+                <button type="button" id="confirmResetAllBtn" class="btn-submit" style="background:#ef4444;color:#ffffff;">بەڵێ، هەمووی سفر بکەوە</button>
+                <button type="button" id="cancelResetAllBtn" class="btn-cancel">پاشگەزبوونەوە</button>
+            </div>
         </div>
     </div>
 
@@ -1508,9 +1623,15 @@
 
     <script>
         (function () {
+            const SUPABASE_REST_URL = 'https://saeeksxainbscnawxuq.supabase.co/rest/v1';
+            const SUPABASE_ANON_KEY = 'sb_publishable__RtoaXlgXLBXbt1MZevi9w_0rv66caC';
+            const CASHER_PWD_MARKER = '__CASHER_PWD__:';
+
             const STORAGE_KEY = 'erest_hookah_permanent_db_v1';
             const FLAVORS_KEY = 'erest_hookah_flavors_db_v1';
             const CARRIERS_KEY = 'erest_hookah_carriers_db_v1';
+            const IMAGES_KEY = 'erest_hookah_images_db_v1';
+            const CASHER_PWD_KEY = 'erest_hookah_casher_pwd_v1';
             const THEME_KEY = 'erest_hookah_theme_v5';
             const SESSION_KEY = 'erest_hookah_active_role_v1';
 
@@ -1550,6 +1671,11 @@
             let flavors = [];
             let carriers = [];
             let orders = [];
+            let customImages = {};
+            let casherPassword = '123';
+            let casherPwdStaffRowId = null;
+            let showCasherPwdPlain = true;
+
             let selectedLoginRole = 'casher';
             let currentRole = null; // 'casher' | 'admin'
             let activeFlavorId = null;
@@ -1559,19 +1685,64 @@
             let last12hPopupTimestamp = 0;
 
             let selectedNewLed = 'led-purple';
+            let pendingNewFlavorImage = null;
             let editingFlavorId = null;
             let selectedEditLed = 'led-blue';
+            let pendingEditFlavorImage = undefined;
+            let editingOrderId = null;
+            let isSyncing = false;
 
-            function getTodayStr() {
-                const d = new Date();
+            function ledIdToHex(ledId) {
+                const found = LED_COLORS.find(c => c.id === ledId);
+                return found ? found.hex : '#ef4444';
+            }
+
+            function hexOrColorToLedId(colorVal) {
+                if (!colorVal) return 'led-red';
+                const low = String(colorVal).trim().toLowerCase();
+                if (low.startsWith('led-')) return low;
+                const byHex = LED_COLORS.find(c => c.hex.toLowerCase() === low);
+                return byHex ? byHex.id : 'led-red';
+            }
+
+            function inferIconFromName(name) {
+                const n = String(name || '');
+                if (n.includes('سێو')) return '🍎';
+                if (n.includes('لیمۆ')) return '🍋';
+                if (n.includes('ئینگلیزی')) return '👑';
+                if (n.includes('بنێشت')) return '🌿';
+                if (n.includes('بەغدادی')) return '⭐';
+                if (n.includes('شوتی')) return '🍉';
+                if (n.includes('ترێ')) return '🍇';
+                return '💨';
+            }
+
+            async function supabaseRequest(endpoint, options = {}) {
+                const headers = Object.assign({
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+                    'Content-Type': 'application/json',
+                    'Prefer': 'return=representation'
+                }, options.headers || {});
+
+                const response = await fetch(SUPABASE_REST_URL + endpoint, Object.assign({}, options, { headers }));
+                if (!response.ok) {
+                    throw new Error('Supabase HTTP ' + response.status);
+                }
+                const text = await response.text();
+                return text ? JSON.parse(text) : null;
+            }
+
+            function formatDateFromMs(ms) {
+                const d = new Date(Number(ms) || Date.now());
                 const y = d.getFullYear();
                 const m = String(d.getMonth() + 1).padStart(2, '0');
                 const day = String(d.getDate()).padStart(2, '0');
                 return `${y}/${m}/${day}`;
             }
 
-            function getNowTime12h() {
-                const d = new Date();
+            function formatTime12hFromMs(ms) {
+                const d = new Date(Number(ms) || Date.now());
                 let h = d.getHours();
                 const m = String(d.getMinutes()).padStart(2, '0');
                 const s = String(d.getSeconds()).padStart(2, '0');
@@ -1579,6 +1750,14 @@
                 h = h % 12;
                 if (h === 0) h = 12;
                 return `${String(h).padStart(2, '0')}:${m}:${s} ${ampm}`;
+            }
+
+            function getTodayStr() {
+                return formatDateFromMs(Date.now());
+            }
+
+            function getNowTime12h() {
+                return formatTime12hFromMs(Date.now());
             }
 
             function parseOrderDepartedMs(ord) {
@@ -1683,6 +1862,19 @@
                 } catch (e) {
                     carriers = [...DEFAULT_CARRIERS];
                 }
+
+                try {
+                    const rawImgs = localStorage.getItem(IMAGES_KEY);
+                    if (rawImgs) {
+                        const parsedI = JSON.parse(rawImgs);
+                        if (parsedI && typeof parsedI === 'object') customImages = parsedI;
+                    }
+                } catch (e) {}
+
+                try {
+                    const savedPwd = localStorage.getItem(CASHER_PWD_KEY);
+                    if (savedPwd && savedPwd.trim()) casherPassword = savedPwd.trim();
+                } catch (e) {}
             }
 
             function saveFlavors() {
@@ -1695,6 +1887,112 @@
                 try {
                     localStorage.setItem(CARRIERS_KEY, JSON.stringify(carriers));
                 } catch (e) {}
+            }
+
+            function saveCustomImages() {
+                try {
+                    localStorage.setItem(IMAGES_KEY, JSON.stringify(customImages));
+                } catch (e) {}
+            }
+
+            function saveCasherPasswordLocal() {
+                try {
+                    localStorage.setItem(CASHER_PWD_KEY, casherPassword);
+                } catch (e) {}
+            }
+
+            async function syncWithSupabase(silent = true) {
+                if (isSyncing) return;
+                isSyncing = true;
+                const syncIcon = document.getElementById('cloudSyncIcon');
+                const syncText = document.getElementById('cloudSyncText');
+                if (!silent && syncIcon) {
+                    syncIcon.textContent = '🟡';
+                    if (syncText) syncText.textContent = 'نوێکردنەوە...';
+                }
+
+                try {
+                    const [remoteHookahs, remoteOrders, remoteStaff] = await Promise.all([
+                        supabaseRequest('/hookahs?select=*&order=id.asc'),
+                        supabaseRequest('/orders?select=*&order=sent_at.desc'),
+                        supabaseRequest('/staff?select=*&order=id.asc')
+                    ]);
+
+                    if (Array.isArray(remoteHookahs) && remoteHookahs.length > 0) {
+                        const prevMap = new Map(flavors.map(f => [f.id, f]));
+                        flavors = remoteHookahs.map((rh, idx) => {
+                            const prev = prevMap.get(rh.id);
+                            return {
+                                id: rh.id,
+                                name: rh.name,
+                                total: Number(rh.total_stock) || 1,
+                                led: hexOrColorToLedId(rh.color),
+                                pos: prev ? prev.pos : (idx < 2 ? 'top' : idx === 2 ? 'center' : idx < 5 ? 'bottom' : 'multi'),
+                                icon: prev && prev.icon ? prev.icon : inferIconFromName(rh.name)
+                            };
+                        });
+                        saveFlavors();
+                    }
+
+                    if (Array.isArray(remoteOrders)) {
+                        orders = remoteOrders.map(ro => {
+                            const sentMs = Number(ro.sent_at) || Date.now();
+                            const retMs = ro.returned_at ? Number(ro.returned_at) : null;
+                            const isReturned = String(ro.status || '').toLowerCase() === 'returned' || String(ro.status || '').toUpperCase() === 'RETURNED';
+                            return {
+                                id: ro.id,
+                                flavorId: ro.hookah_id,
+                                flavorName: ro.hookah_name,
+                                flavorIcon: inferIconFromName(ro.hookah_name),
+                                orderName: ro.order_name,
+                                carrier: ro.staff_name,
+                                apartment: ro.apartment,
+                                floor: Number(ro.floor) || ro.floor,
+                                door: ro.door,
+                                price: Number(ro.price) || PRICE_PER_HOOKAH,
+                                departedAtMs: sentMs,
+                                departedDate: formatDateFromMs(sentMs),
+                                departedTime: formatTime12hFromMs(sentMs),
+                                returnedAtMs: retMs,
+                                returnedDate: retMs ? formatDateFromMs(retMs) : null,
+                                returnedTime: retMs ? formatTime12hFromMs(retMs) : null,
+                                status: isReturned ? 'RETURNED' : 'OUT'
+                            };
+                        });
+                        saveOrders();
+                    }
+
+                    if (Array.isArray(remoteStaff) && remoteStaff.length > 0) {
+                        const pwdRow = remoteStaff.find(r => String(r.name || '').startsWith(CASHER_PWD_MARKER));
+                        if (pwdRow) {
+                            casherPwdStaffRowId = pwdRow.id;
+                            const extractedPwd = String(pwdRow.name).slice(CASHER_PWD_MARKER.length).trim();
+                            if (extractedPwd) {
+                                casherPassword = extractedPwd;
+                                saveCasherPasswordLocal();
+                            }
+                        }
+                        const cleanStaff = remoteStaff
+                            .filter(r => !String(r.name || '').startsWith(CASHER_PWD_MARKER))
+                            .map(r => r.name)
+                            .filter(Boolean);
+                        if (cleanStaff.length > 0) {
+                            carriers = cleanStaff;
+                            saveCarriers();
+                        }
+                    }
+
+                    if (syncIcon) syncIcon.textContent = '🟢';
+                    if (syncText) syncText.textContent = 'سێرڤەر چالاکە';
+                    if (currentRole) {
+                        renderAll();
+                    }
+                } catch (err) {
+                    if (syncIcon) syncIcon.textContent = '🟡';
+                    if (syncText) syncText.textContent = 'ناوخۆیی';
+                } finally {
+                    isSyncing = false;
+                }
             }
 
             function buildAnimatedBanner(elementId) {
@@ -1736,9 +2034,9 @@
                 try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
             }
 
-            function getLuxuryHookahSvg() {
+            function getLuxuryHookahSvg(width = 94, height = 112) {
                 return `
-                <svg viewBox="0 0 140 165" width="94" height="112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 140 165" width="${width}" height="${height}" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#fef08a"/>
@@ -1789,6 +2087,45 @@
                 </svg>`;
             }
 
+            function getFlavorVisualHtml(flavorId, width = 94, height = 112) {
+                const imgSrc = customImages[flavorId];
+                if (imgSrc) {
+                    return `<img src="${escapeHtml(imgSrc)}" alt="hookah" class="custom-hookah-img" style="width:${width}px;height:${height}px;" onerror="this.style.display='none'">`;
+                }
+                return getLuxuryHookahSvg(width, height);
+            }
+
+            function resizeImageFileToDataUrl(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            const maxDim = 260;
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > h && w > maxDim) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else if (h > maxDim) {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            resolve(canvas.toDataURL('image/jpeg', 0.8));
+                        };
+                        img.onerror = reject;
+                        img.src = ev.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+
             // Login & Session Handling
             function initLoginSystem() {
                 const casherBtn = document.getElementById('selectCasherBtn');
@@ -1816,10 +2153,13 @@
 
                 passInput.addEventListener('input', () => errEl.classList.remove('show'));
 
-                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                document.getElementById('loginForm').addEventListener('submit', async (e) => {
                     e.preventDefault();
                     const pwd = passInput.value.trim();
-                    if (selectedLoginRole === 'casher' && pwd === '123') {
+                    if (selectedLoginRole === 'casher' && pwd !== casherPassword) {
+                        await syncWithSupabase(true);
+                    }
+                    if (selectedLoginRole === 'casher' && pwd === casherPassword) {
                         enterApp('casher');
                     } else if (selectedLoginRole === 'admin' && pwd === '9999') {
                         enterApp('admin');
@@ -1866,18 +2206,17 @@
                 if (role === 'admin') {
                     roleBadge.textContent = '🛡️ Admin';
                     adminSec.classList.remove('hidden');
-                    returnBtn.classList.add('admin-readonly-hero');
-                    heroReturnTitle.textContent = '👁️ هێنانەوەی نێرگەلە (تەنها بینینی کێ بردوویەتی و چی گەڕاوەتەوە)';
+                    heroReturnTitle.textContent = '🔄 هێنانەوەی نێرگەلە (كۆنتڕۆڵی تەواوی ئەدمین)';
                     adminViewBanner.classList.remove('hidden');
                 } else {
                     roleBadge.textContent = '🧑‍💼 Casher';
                     adminSec.classList.add('hidden');
-                    returnBtn.classList.remove('admin-readonly-hero');
                     heroReturnTitle.textContent = '🔄 هێنانەوەی نێرگەلە';
                     adminViewBanner.classList.add('hidden');
                 }
 
                 renderAll();
+                syncWithSupabase(false);
                 checkOverdueTimers(true);
             }
 
@@ -1892,26 +2231,14 @@
             function createHookahCard(flv) {
                 const counts = getFlavorCounts(flv.id);
                 const isLocked = counts.available <= 0;
-                const isAdmin = currentRole === 'admin';
 
                 const wrap = document.createElement('div');
-                wrap.className = `hookah-card-wrap ${flv.led} ${isAdmin ? 'view-only-card' : ''}`;
+                wrap.className = `hookah-card-wrap ${flv.led}`;
                 wrap.id = `card_${flv.id}`;
-                wrap.style.opacity = (!isAdmin && isLocked) ? '0.68' : '1';
+                wrap.style.opacity = isLocked ? '0.68' : '1';
 
-                let statusBadgeHtml = '';
-                if (isAdmin) {
-                    statusBadgeHtml = `<span class="badge-status" style="background:rgba(59,130,246,0.16);color:#3b82f6;">👁️ تەنها بینین</span>`;
-                } else {
-                    statusBadgeHtml = `<span class="badge-status ${isLocked ? 'locked' : ''}">${isLocked ? '🔒 قفڵە' : '⚡ ئامادەیە'}</span>`;
-                }
-
-                let availText = '';
-                if (isAdmin) {
-                    availText = `${counts.available} دانە ماوە (لە کۆی ${counts.total})`;
-                } else {
-                    availText = isLocked ? '٠ دانە ماوە — قفڵە 🔒' : `${counts.available} دانە بەردەستە`;
-                }
+                const statusBadgeHtml = `<span class="badge-status ${isLocked ? 'locked' : ''}">${isLocked ? '🔒 قفڵە' : '⚡ ئامادەیە'}</span>`;
+                const availText = isLocked ? '٠ دانە ماوە — قفڵە 🔒' : `${counts.available} دانە بەردەستە`;
 
                 wrap.innerHTML = `
                     <div class="hookah-card-inner">
@@ -1919,7 +2246,7 @@
                             ${statusBadgeHtml}
                             <span class="badge-total">کۆ: ${counts.total}</span>
                         </div>
-                        <div class="hookah-artwork-box">${getLuxuryHookahSvg()}</div>
+                        <div class="hookah-artwork-box">${getFlavorVisualHtml(flv.id, 94, 112)}</div>
                         <div class="flavor-pill">
                             <span>${flv.icon || '💨'}</span>
                             <span>${escapeHtml(flv.name)}</span>
@@ -1970,10 +2297,7 @@
             }
 
             function handleHookahCardClick(flavorId) {
-                if (currentRole === 'admin') {
-                    showToast('👁️ ئەدمین ناتوانێت نێرگەلە بفرۆشێت؛ تەنها چاودێری داتاکان دەکات.');
-                    return;
-                }
+                if (!currentRole) return;
 
                 const flv = flavors.find(f => f.id === flavorId);
                 if (!flv) return;
@@ -2065,9 +2389,9 @@
                 }
             }
 
-            function handleSendOrderSubmit(e) {
+            async function handleSendOrderSubmit(e) {
                 e.preventDefault();
-                if (!activeFlavorId || currentRole !== 'casher') return;
+                if (!activeFlavorId || !currentRole) return;
 
                 const flv = flavors.find(f => f.id === activeFlavorId);
                 if (!flv || getFlavorCounts(flv.id).available <= 0) return;
@@ -2099,11 +2423,13 @@
 
                 if (!valid) return;
 
-                const depDate = getTodayStr();
-                const depTime = getNowTime12h();
+                const nowMs = Date.now();
+                const depDate = formatDateFromMs(nowMs);
+                const depTime = formatTime12hFromMs(nowMs);
+                const ordId = 'ORD_' + nowMs + '_' + Math.floor(Math.random() * 1000);
 
-                orders.unshift({
-                    id: 'ORD_' + Date.now(),
+                const newOrd = {
+                    id: ordId,
                     flavorId: flv.id,
                     flavorName: flv.name,
                     flavorIcon: flv.icon || '💨',
@@ -2113,21 +2439,99 @@
                     floor: chosenFloor,
                     door: doorVal,
                     price: PRICE_PER_HOOKAH,
-                    departedAtMs: Date.now(),
+                    departedAtMs: nowMs,
                     departedDate: depDate,
                     departedTime: depTime,
+                    returnedAtMs: null,
                     returnedDate: null,
                     returnedTime: null,
                     status: 'OUT'
-                });
+                };
 
+                orders.unshift(newOrd);
                 saveOrders();
                 document.getElementById('orderModal').classList.remove('open');
                 showToast(`✅ نێرگەلەی (${flv.name}) بۆ بینای ${chosenApartment} (نهۆمی ${chosenFloor}، دەرگای ${doorVal}) نێردرا!`);
                 renderAll();
+
+                const nextAvailable = getFlavorCounts(flv.id).available;
+                try {
+                    await supabaseRequest('/orders', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            id: ordId,
+                            hookah_id: flv.id,
+                            hookah_name: flv.name,
+                            order_name: orderName,
+                            staff_name: chosenCarrier,
+                            apartment: chosenApartment,
+                            floor: String(chosenFloor),
+                            door: doorVal,
+                            price: PRICE_PER_HOOKAH,
+                            sent_at: nowMs,
+                            returned_at: null,
+                            status: 'active'
+                        })
+                    });
+                    await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(flv.id)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ available_stock: nextAvailable })
+                    });
+                } catch (err) {}
             }
 
-            // Return Modal: Interactive for Casher, View-Only Inspection for Admin
+            async function markOrderReturned(ord) {
+                if (!ord || ord.status === 'RETURNED') return;
+                const retMs = Date.now();
+                ord.status = 'RETURNED';
+                ord.returnedAtMs = retMs;
+                ord.returnedDate = formatDateFromMs(retMs);
+                ord.returnedTime = formatTime12hFromMs(retMs);
+                saveOrders();
+                showToast(`✅ نێرگەلەی (${ord.flavorName}) گەڕایەوە مارکێت!`);
+                renderReturnModalList();
+                renderAll();
+
+                const nextAvailable = getFlavorCounts(ord.flavorId).available;
+                try {
+                    await supabaseRequest(`/orders?id=eq.${encodeURIComponent(ord.id)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            status: 'returned',
+                            returned_at: retMs
+                        })
+                    });
+                    await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(ord.flavorId)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ available_stock: nextAvailable })
+                    });
+                } catch (err) {}
+            }
+
+            async function deleteOrderById(orderId) {
+                if (currentRole !== 'admin') return;
+                const target = orders.find(o => o.id === orderId);
+                if (!target) return;
+
+                orders = orders.filter(o => o.id !== orderId);
+                saveOrders();
+                if (document.getElementById('returnModal').classList.contains('open')) {
+                    renderReturnModalList();
+                }
+                renderAll();
+                showToast('🗑️ ئۆردەرەکە سڕایەوە.');
+
+                const nextAvailable = getFlavorCounts(target.flavorId).available;
+                try {
+                    await supabaseRequest(`/orders?id=eq.${encodeURIComponent(orderId)}`, { method: 'DELETE' });
+                    await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(target.flavorId)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ available_stock: nextAvailable })
+                    });
+                } catch (err) {}
+            }
+
+            // Return Modal: Interactive for BOTH Casher & Admin (with Edit/Delete for Admin)
             function openReturnModal() {
                 renderReturnModalList();
                 document.getElementById('returnModal').classList.add('open');
@@ -2139,13 +2543,8 @@
                 const subEl = document.getElementById('returnModalSubtitle');
                 const isAdmin = currentRole === 'admin';
 
-                if (isAdmin) {
-                    titleEl.textContent = '👁️ لیستی هێنانەوە و نێرگەلە ڕۆیشتووەکان (تەنها بینین)';
-                    subEl.textContent = 'ئەدمین تەنها دەتوانێت ببینێت کێ بردوویەتی و چی گەڕاوەتەوە (ناتوانێت لای ببات)';
-                } else {
-                    titleEl.textContent = '🔄 هێنانەوەی نێرگەلە بۆ مارکێت';
-                    subEl.textContent = 'کام نێرگەلە گەڕاوەتەوە؟ بە ١ کلیک دیاری بکە';
-                }
+                titleEl.textContent = '🔄 هێنانەوەی نێرگەلە بۆ مارکێت';
+                subEl.textContent = 'کام نێرگەلە گەڕاوەتەوە؟ بە ١ کلیک دیاری بکە';
 
                 container.innerHTML = '';
                 const nowMs = Date.now();
@@ -2168,18 +2567,19 @@
                         const isOver12 = elapsedMs >= TWELVE_HOURS_MS;
 
                         const card = document.createElement('div');
-                        card.className = `return-item-card ${isAdmin ? '' : 'clickable'}`;
+                        card.className = 'return-item-card';
                         if (isOver12) {
                             card.style.borderColor = '#ef4444';
                             card.style.background = 'rgba(239, 68, 68, 0.1)';
                         }
 
-                        const rightSideHtml = isAdmin
-                            ? `<span class="tag tag-user">👁️ تەنها بینین</span>`
-                            : `<span class="return-item-btn">گەڕاندنەوە بۆ مارکێت ✓</span>`;
+                        const adminBtnsHtml = isAdmin
+                            ? `<button type="button" class="mini-action-btn" data-ret-edit="${ord.id}">✏️</button>
+                               <button type="button" class="staff-del-btn" data-ret-del="${ord.id}">🗑️</button>`
+                            : '';
 
                         card.innerHTML = `
-                            <div>
+                            <div style="flex:1;min-width:190px;">
                                 <div style="font-size:0.96rem;font-weight:900;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)} • ئۆردەر: ${escapeHtml(ord.orderName)}</div>
                                 <div style="font-size:0.8rem;color:var(--text-muted);font-weight:800;margin-top:3px;">
                                     👤 بردوویەتی: <span style="color:#3b82f6;">${escapeHtml(ord.carrier)}</span> • 🏢 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}
@@ -2188,26 +2588,16 @@
                                     🕒 ڕۆیشتن: <span dir="ltr">${escapeHtml(ord.departedDate)} • ${escapeHtml(ord.departedTime)}</span> (${formatElapsedDuration(elapsedMs)})
                                 </div>
                             </div>
-                            ${rightSideHtml}
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <button type="button" class="return-item-btn" data-ret-now="${ord.id}">گەڕاندنەوە بۆ مارکێت ✓</button>
+                                ${adminBtnsHtml}
+                            </div>
                         `;
-
-                        if (!isAdmin) {
-                            card.addEventListener('click', () => {
-                                ord.status = 'RETURNED';
-                                ord.returnedDate = getTodayStr();
-                                ord.returnedTime = getNowTime12h();
-                                saveOrders();
-                                showToast(`✅ نێرگەلەی (${ord.flavorName}) گەڕایەوە مارکێت!`);
-                                renderReturnModalList();
-                                renderAll();
-                            });
-                        }
 
                         container.appendChild(card);
                     });
                 }
 
-                // Show returned history inside the modal so Admin (and Casher) can see what came back and who took it
                 const retHeader = document.createElement('div');
                 retHeader.className = 'return-section-title';
                 retHeader.style.marginTop = '8px';
@@ -2224,8 +2614,12 @@
                         const card = document.createElement('div');
                         card.className = 'return-item-card';
                         card.style.opacity = '0.88';
+                        const adminBtnsHtml = isAdmin
+                            ? `<button type="button" class="mini-action-btn" data-ret-edit="${ord.id}">✏️</button>
+                               <button type="button" class="staff-del-btn" data-ret-del="${ord.id}">🗑️</button>`
+                            : '';
                         card.innerHTML = `
-                            <div>
+                            <div style="flex:1;min-width:190px;">
                                 <div style="font-size:0.92rem;font-weight:900;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)} • ئۆردەر: ${escapeHtml(ord.orderName)}</div>
                                 <div style="font-size:0.78rem;color:var(--text-muted);font-weight:800;margin-top:2px;">
                                     👤 بردوویەتی: ${escapeHtml(ord.carrier)} • 🏢 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}
@@ -2234,11 +2628,27 @@
                                     ✓ گەڕانەوە: ${escapeHtml(ord.returnedDate || '')} • ${escapeHtml(ord.returnedTime || '')}
                                 </div>
                             </div>
-                            <span class="tag tag-in">گەڕاوەتەوە</span>
+                            <div style="display:flex;align-items:center;gap:6px;">
+                                <span class="tag tag-in">گەڕاوەتەوە</span>
+                                ${adminBtnsHtml}
+                            </div>
                         `;
                         container.appendChild(card);
                     });
                 }
+
+                container.querySelectorAll('[data-ret-now]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const ord = orders.find(o => o.id === btn.getAttribute('data-ret-now'));
+                        if (ord) markOrderReturned(ord);
+                    });
+                });
+                container.querySelectorAll('[data-ret-edit]').forEach(btn => {
+                    btn.addEventListener('click', () => openEditOrderModal(btn.getAttribute('data-ret-edit')));
+                });
+                container.querySelectorAll('[data-ret-del]').forEach(btn => {
+                    btn.addEventListener('click', () => deleteOrderById(btn.getAttribute('data-ret-del')));
+                });
             }
 
             // 12-Hour (every 2 mins) & 16-Hour (Admin Critical Alert) Watchdog
@@ -2266,7 +2676,6 @@
                     over16hList = [demoItem, ...over16hList];
                 }
 
-                // 1. Admin 16-Hour Persistent Critical Alert Banner
                 const adminBanner = document.getElementById('admin16hAlertBanner');
                 const admin16hListEl = document.getElementById('admin16hList');
                 const admin16hBadge = document.getElementById('admin16hCountBadge');
@@ -2291,7 +2700,6 @@
                     adminBanner.classList.add('hidden');
                 }
 
-                // 2. 12-Hour Pop-Up Warning Every 2 Minutes (120,000 ms)
                 if (over12hList.length > 0 && currentRole) {
                     if (forcePopup || (nowMs - last12hPopupTimestamp) >= TWO_MINUTES_MS) {
                         last12hPopupTimestamp = nowMs;
@@ -2379,7 +2787,22 @@
                 });
             }
 
+            function renderCasherPasswordDisplay() {
+                const disp = document.getElementById('currentCasherPwdDisplay');
+                const btn = document.getElementById('toggleCasherPwdVisBtn');
+                if (!disp || !btn) return;
+                if (showCasherPwdPlain) {
+                    disp.textContent = casherPassword;
+                    btn.textContent = '🙈';
+                } else {
+                    disp.textContent = '•'.repeat(Math.max(3, casherPassword.length));
+                    btn.textContent = '👁️';
+                }
+            }
+
             function renderAdminManagementPanels() {
+                renderCasherPasswordDisplay();
+
                 renderLedPalette('newFlavorLedPalette', selectedNewLed, (ledId) => {
                     selectedNewLed = ledId;
                     renderAdminManagementPanels();
@@ -2391,6 +2814,7 @@
 
                 flavors.forEach(flv => {
                     const ledObj = LED_COLORS.find(c => c.id === flv.led) || LED_COLORS[0];
+                    const hasCustomImg = Boolean(customImages[flv.id]);
                     const row = document.createElement('div');
                     row.className = 'flavor-edit-row';
                     row.innerHTML = `
@@ -2398,7 +2822,7 @@
                             <span class="led-dot" style="background:${ledObj.hex};box-shadow:0 0 8px ${ledObj.hex};"></span>
                             <div>
                                 <div style="font-size:0.9rem;font-weight:900;">${flv.icon || '💨'} ${escapeHtml(flv.name)}</div>
-                                <div style="font-size:0.74rem;color:var(--text-muted);font-weight:800;">کۆ: ${flv.total} دانە • ڕەنگی LED: ${ledObj.name}</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);font-weight:800;">کۆ: ${flv.total} دانە • LED: ${ledObj.name}${hasCustomImg ? ' • 🖼️ وێنەی تایبەت' : ''}</div>
                             </div>
                         </div>
                         <div style="display:flex;gap:6px;">
@@ -2417,7 +2841,7 @@
                 });
 
                 flvList.querySelectorAll('[data-del-flv]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', async () => {
                         const id = btn.getAttribute('data-del-flv');
                         const hasOut = orders.some(o => o.flavorId === id && o.status === 'OUT');
                         if (hasOut) {
@@ -2425,9 +2849,14 @@
                             return;
                         }
                         flavors = flavors.filter(f => f.id !== id);
+                        delete customImages[id];
                         saveFlavors();
+                        saveCustomImages();
                         showToast('🗑️ جۆری نێرگەلەکە سڕایەوە.');
                         renderAll();
+                        try {
+                            await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+                        } catch (e) {}
                     });
                 });
 
@@ -2447,12 +2876,15 @@
                 });
 
                 staffList.querySelectorAll('[data-del-staff]').forEach(btn => {
-                    btn.addEventListener('click', () => {
+                    btn.addEventListener('click', async () => {
                         const target = btn.getAttribute('data-del-staff');
                         carriers = carriers.filter(c => c !== target);
                         saveCarriers();
                         showToast(`🗑️ کارمەند (${target}) لابرا.`);
                         renderAdminManagementPanels();
+                        try {
+                            await supabaseRequest(`/staff?name=eq.${encodeURIComponent(target)}`, { method: 'DELETE' });
+                        } catch (e) {}
                     });
                 });
             }
@@ -2462,9 +2894,13 @@
                 if (!flv) return;
                 editingFlavorId = flavorId;
                 selectedEditLed = flv.led || 'led-blue';
+                pendingEditFlavorImage = undefined;
 
                 document.getElementById('editFlavorNameInput').value = flv.name;
                 document.getElementById('editFlavorQtyInput').value = flv.total;
+                document.getElementById('editFlavorFileInput').value = '';
+                document.getElementById('editFlavorUrlInput').value = (customImages[flv.id] && !customImages[flv.id].startsWith('data:')) ? customImages[flv.id] : '';
+                document.getElementById('editFlavorImgPreview').innerHTML = getFlavorVisualHtml(flv.id, 60, 72);
                 renderEditFlavorPalette();
                 document.getElementById('editFlavorModal').classList.add('open');
             }
@@ -2474,6 +2910,51 @@
                     selectedEditLed = ledId;
                     renderEditFlavorPalette();
                 });
+            }
+
+            function openEditOrderModal(orderId) {
+                if (currentRole !== 'admin') return;
+                const ord = orders.find(o => o.id === orderId);
+                if (!ord) return;
+                editingOrderId = orderId;
+
+                document.getElementById('editOrderNameInput').value = ord.orderName || '';
+                document.getElementById('editOrderStatusSelect').value = ord.status || 'OUT';
+                document.getElementById('editOrderDoorInput').value = ord.door || '';
+
+                const carrierSel = document.getElementById('editOrderCarrierSelect');
+                carrierSel.innerHTML = '';
+                const allStaffOptions = carriers.includes(ord.carrier) ? carriers : [ord.carrier, ...carriers];
+                allStaffOptions.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c;
+                    opt.textContent = c;
+                    if (c === ord.carrier) opt.selected = true;
+                    carrierSel.appendChild(opt);
+                });
+
+                const aptSel = document.getElementById('editOrderAptSelect');
+                aptSel.innerHTML = '';
+                const allApts = APARTMENTS.includes(ord.apartment) ? APARTMENTS : [ord.apartment, ...APARTMENTS];
+                allApts.forEach(a => {
+                    const opt = document.createElement('option');
+                    opt.value = a;
+                    opt.textContent = a;
+                    if (a === ord.apartment) opt.selected = true;
+                    aptSel.appendChild(opt);
+                });
+
+                const floorSel = document.getElementById('editOrderFloorSelect');
+                floorSel.innerHTML = '';
+                for (let i = 1; i <= 20; i++) {
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = String(i);
+                    if (String(i) === String(ord.floor)) opt.selected = true;
+                    floorSel.appendChild(opt);
+                }
+
+                document.getElementById('editOrderModal').classList.add('open');
             }
 
             function renderAdminDashboard() {
@@ -2513,7 +2994,7 @@
                 tbody.innerHTML = '';
 
                 if (orders.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text-muted);font-weight:800;">هێشتا هیچ نێرگەلەیەک نەفرۆشراوە</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:22px;color:var(--text-muted);font-weight:800;">هێشتا هیچ نێرگەلەیەک نەفرۆشراوە</td></tr>`;
                 } else {
                     orders.forEach((ord, idx) => {
                         const tr = document.createElement('tr');
@@ -2541,6 +3022,10 @@
                             statusBadge = `<span class="tag tag-in">گەڕاوەتەوە</span>`;
                         }
 
+                        const quickReturnBtn = ord.status === 'OUT'
+                            ? `<button type="button" class="mini-action-btn" style="color:#10b981;border-color:#10b981;" data-tbl-ret="${ord.id}" title="گەڕاندنەوە">✓</button>`
+                            : '';
+
                         tr.innerHTML = `
                             <td style="font-weight:900;">${orders.length - idx}</td>
                             <td style="font-weight:900;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)}</td>
@@ -2551,8 +3036,28 @@
                             <td dir="ltr" style="font-weight:800;color:#f59e0b;">${escapeHtml(ord.departedDate)} • ${escapeHtml(ord.departedTime)}</td>
                             <td dir="ltr" style="font-weight:800;color:#10b981;">${ord.returnedTime ? `${escapeHtml(ord.returnedDate)} • ${escapeHtml(ord.returnedTime)}` : 'لە دەرەوەیە'}</td>
                             <td>${statusBadge}</td>
+                            <td>
+                                <div style="display:flex;gap:5px;align-items:center;">
+                                    ${quickReturnBtn}
+                                    <button type="button" class="mini-action-btn" data-tbl-edit="${ord.id}" title="دەستکاری">✏️</button>
+                                    <button type="button" class="staff-del-btn" data-tbl-del="${ord.id}" title="سڕینەوە">🗑️</button>
+                                </div>
+                            </td>
                         `;
                         tbody.appendChild(tr);
+                    });
+
+                    tbody.querySelectorAll('[data-tbl-ret]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const ord = orders.find(o => o.id === btn.getAttribute('data-tbl-ret'));
+                            if (ord) markOrderReturned(ord);
+                        });
+                    });
+                    tbody.querySelectorAll('[data-tbl-edit]').forEach(btn => {
+                        btn.addEventListener('click', () => openEditOrderModal(btn.getAttribute('data-tbl-edit')));
+                    });
+                    tbody.querySelectorAll('[data-tbl-del]').forEach(btn => {
+                        btn.addEventListener('click', () => deleteOrderById(btn.getAttribute('data-tbl-del')));
                     });
                 }
 
@@ -2603,16 +3108,89 @@
             loadFlavorsAndCarriers();
             loadOrders();
             initLoginSystem();
+            syncWithSupabase(true);
+
+            // Manual Cloud Sync Button
+            document.getElementById('cloudSyncPillBtn').addEventListener('click', () => {
+                syncWithSupabase(false);
+                showToast('🔄 نوێکردنەوەی داتاکان لە سێرڤەر...');
+            });
+
+            // Casher Password Show/Hide & Update (Admin Only)
+            document.getElementById('toggleCasherPwdVisBtn').addEventListener('click', () => {
+                showCasherPwdPlain = !showCasherPwdPlain;
+                renderCasherPasswordDisplay();
+            });
+
+            document.getElementById('changeCasherPwdForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (currentRole !== 'admin') return;
+
+                const inp = document.getElementById('newCasherPwdInput');
+                const btn = document.getElementById('saveCasherPwdBtn');
+                const newPwd = inp.value.trim();
+                if (!newPwd) {
+                    showToast('⚠️ تکایە وشەی نهێنی نوێ بنووسە!');
+                    return;
+                }
+
+                btn.disabled = true;
+                casherPassword = newPwd;
+                saveCasherPasswordLocal();
+                renderCasherPasswordDisplay();
+                inp.value = '';
+                showToast(`✅ وشەی نهێنی Casher گۆڕدرا بۆ (${newPwd})`);
+
+                try {
+                    const encodedValue = CASHER_PWD_MARKER + newPwd;
+                    if (casherPwdStaffRowId) {
+                        await supabaseRequest(`/staff?id=eq.${encodeURIComponent(casherPwdStaffRowId)}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ name: encodedValue })
+                        });
+                    } else {
+                        const created = await supabaseRequest('/staff', {
+                            method: 'POST',
+                            body: JSON.stringify({ name: encodedValue })
+                        });
+                        if (Array.isArray(created) && created[0]) {
+                            casherPwdStaffRowId = created[0].id;
+                        }
+                    }
+                } catch (err) {}
+                btn.disabled = false;
+            });
+
+            // New Flavor Image File & Reset Handlers
+            document.getElementById('newFlavorFileInput').addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                try {
+                    pendingNewFlavorImage = await resizeImageFileToDataUrl(file);
+                    document.getElementById('newFlavorUrlInput').value = '';
+                    document.getElementById('newFlavorImgStatus').textContent = '✓ وێنە هەڵبژێردرا';
+                } catch (err) {}
+            });
+
+            document.getElementById('resetNewFlavorImgBtn').addEventListener('click', () => {
+                pendingNewFlavorImage = null;
+                document.getElementById('newFlavorFileInput').value = '';
+                document.getElementById('newFlavorUrlInput').value = '';
+                document.getElementById('newFlavorImgStatus').textContent = '';
+            });
 
             // Admin Add New / Duplicate Flavor Form
-            document.getElementById('addFlavorForm').addEventListener('submit', (e) => {
+            document.getElementById('addFlavorForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (currentRole !== 'admin') return;
 
                 const nameInput = document.getElementById('newFlavorNameInput');
                 const qtyInput = document.getElementById('newFlavorQtyInput');
+                const urlInput = document.getElementById('newFlavorUrlInput');
                 const rawName = nameInput.value.trim();
                 const addQty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+                const urlImg = urlInput.value.trim();
+                const chosenImage = pendingNewFlavorImage || (urlImg ? urlImg : null);
 
                 if (!rawName) {
                     showToast('⚠️ تکایە ناوی تامی نێرگەلەکە بنووسە!');
@@ -2623,33 +3201,95 @@
                 if (existing) {
                     existing.total += addQty;
                     existing.led = selectedNewLed;
+                    if (chosenImage) {
+                        customImages[existing.id] = chosenImage;
+                        saveCustomImages();
+                    }
                     saveFlavors();
                     nameInput.value = '';
                     qtyInput.value = '1';
+                    urlInput.value = '';
+                    pendingNewFlavorImage = null;
+                    document.getElementById('newFlavorFileInput').value = '';
+                    document.getElementById('newFlavorImgStatus').textContent = '';
                     showToast(`✅ تامی (${existing.name}) دووبارەیە؛ ژمارەکەی زیاد کرا بۆ ${existing.total} دانە!`);
                     renderAll();
+
+                    const availNow = getFlavorCounts(existing.id).available;
+                    try {
+                        await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(existing.id)}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({
+                                total_stock: existing.total,
+                                available_stock: availNow,
+                                color: ledIdToHex(selectedNewLed)
+                            })
+                        });
+                    } catch (err) {}
                     return;
                 }
 
                 const icons = ['💨', '🍇', '🍉', '🍑', '🍓', '🍍', '🥭', '🍒'];
                 const randomIcon = icons[flavors.length % icons.length];
+                const newFlvId = 'FLV_' + Date.now();
                 flavors.push({
-                    id: 'FLV_' + Date.now(),
+                    id: newFlvId,
                     name: rawName,
                     total: addQty,
                     led: selectedNewLed,
                     pos: 'multi',
                     icon: randomIcon
                 });
+                if (chosenImage) {
+                    customImages[newFlvId] = chosenImage;
+                    saveCustomImages();
+                }
                 saveFlavors();
                 nameInput.value = '';
                 qtyInput.value = '1';
+                urlInput.value = '';
+                pendingNewFlavorImage = null;
+                document.getElementById('newFlavorFileInput').value = '';
+                document.getElementById('newFlavorImgStatus').textContent = '';
                 showToast(`✅ تامی نوێ (${rawName}) بە ڕەنگی LEDـی دیاریکراو زیاد کرا!`);
                 renderAll();
+
+                try {
+                    await supabaseRequest('/hookahs', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            id: newFlvId,
+                            name: rawName,
+                            color: ledIdToHex(selectedNewLed),
+                            total_stock: addQty,
+                            available_stock: addQty
+                        })
+                    });
+                } catch (err) {}
+            });
+
+            // Edit Flavor Image File & Reset Handlers
+            document.getElementById('editFlavorFileInput').addEventListener('change', async (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                try {
+                    const dataUrl = await resizeImageFileToDataUrl(file);
+                    pendingEditFlavorImage = dataUrl;
+                    document.getElementById('editFlavorUrlInput').value = '';
+                    document.getElementById('editFlavorImgPreview').innerHTML =
+                        `<img src="${dataUrl}" alt="preview" class="custom-hookah-img" style="width:60px;height:72px;">`;
+                } catch (err) {}
+            });
+
+            document.getElementById('resetEditFlavorImgBtn').addEventListener('click', () => {
+                pendingEditFlavorImage = null;
+                document.getElementById('editFlavorFileInput').value = '';
+                document.getElementById('editFlavorUrlInput').value = '';
+                document.getElementById('editFlavorImgPreview').innerHTML = getLuxuryHookahSvg(60, 72);
             });
 
             // Admin Edit Flavor Form
-            document.getElementById('editFlavorForm').addEventListener('submit', (e) => {
+            document.getElementById('editFlavorForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (currentRole !== 'admin' || !editingFlavorId) return;
 
@@ -2658,16 +3298,39 @@
 
                 const newName = document.getElementById('editFlavorNameInput').value.trim();
                 const newQty = Math.max(1, parseInt(document.getElementById('editFlavorQtyInput').value, 10) || 1);
+                const urlVal = document.getElementById('editFlavorUrlInput').value.trim();
 
                 if (!newName) return;
                 flv.name = newName;
                 flv.total = newQty;
                 flv.led = selectedEditLed;
 
+                if (pendingEditFlavorImage === null) {
+                    delete customImages[flv.id];
+                } else if (typeof pendingEditFlavorImage === 'string') {
+                    customImages[flv.id] = pendingEditFlavorImage;
+                } else if (urlVal) {
+                    customImages[flv.id] = urlVal;
+                }
+
                 saveFlavors();
+                saveCustomImages();
                 document.getElementById('editFlavorModal').classList.remove('open');
                 showToast(`✅ گۆڕانکارییەکانی (${newName}) پاشەکەوت کران!`);
                 renderAll();
+
+                const availNow = getFlavorCounts(flv.id).available;
+                try {
+                    await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(flv.id)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            name: newName,
+                            total_stock: newQty,
+                            available_stock: availNow,
+                            color: ledIdToHex(selectedEditLed)
+                        })
+                    });
+                } catch (err) {}
             });
 
             document.getElementById('closeEditFlavorModalBtn').addEventListener('click', () => {
@@ -2677,8 +3340,112 @@
                 document.getElementById('editFlavorModal').classList.remove('open');
             });
 
+            // Admin Edit Order Form
+            document.getElementById('editOrderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (currentRole !== 'admin' || !editingOrderId) return;
+
+                const ord = orders.find(o => o.id === editingOrderId);
+                if (!ord) return;
+
+                const newOrderName = document.getElementById('editOrderNameInput').value.trim();
+                const newCarrier = document.getElementById('editOrderCarrierSelect').value;
+                const newStatus = document.getElementById('editOrderStatusSelect').value;
+                const newApt = document.getElementById('editOrderAptSelect').value;
+                const newFloor = document.getElementById('editOrderFloorSelect').value;
+                const newDoor = document.getElementById('editOrderDoorInput').value.trim();
+
+                if (!newOrderName || !newDoor) return;
+
+                ord.orderName = newOrderName;
+                ord.carrier = newCarrier;
+                ord.apartment = newApt;
+                ord.floor = Number(newFloor) || newFloor;
+                ord.door = newDoor;
+
+                if (newStatus === 'RETURNED' && ord.status !== 'RETURNED') {
+                    const retMs = Date.now();
+                    ord.status = 'RETURNED';
+                    ord.returnedAtMs = retMs;
+                    ord.returnedDate = formatDateFromMs(retMs);
+                    ord.returnedTime = formatTime12hFromMs(retMs);
+                } else if (newStatus === 'OUT') {
+                    ord.status = 'OUT';
+                    ord.returnedAtMs = null;
+                    ord.returnedDate = null;
+                    ord.returnedTime = null;
+                }
+
+                saveOrders();
+                document.getElementById('editOrderModal').classList.remove('open');
+                if (document.getElementById('returnModal').classList.contains('open')) {
+                    renderReturnModalList();
+                }
+                showToast('✅ ئۆردەرەکە نوێ کرایەوە!');
+                renderAll();
+
+                const availNow = getFlavorCounts(ord.flavorId).available;
+                try {
+                    await supabaseRequest(`/orders?id=eq.${encodeURIComponent(ord.id)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({
+                            order_name: newOrderName,
+                            staff_name: newCarrier,
+                            apartment: newApt,
+                            floor: String(newFloor),
+                            door: newDoor,
+                            status: ord.status === 'RETURNED' ? 'returned' : 'active',
+                            returned_at: ord.returnedAtMs || null
+                        })
+                    });
+                    await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(ord.flavorId)}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ available_stock: availNow })
+                    });
+                } catch (err) {}
+            });
+
+            document.getElementById('closeEditOrderModalBtn').addEventListener('click', () => {
+                document.getElementById('editOrderModal').classList.remove('open');
+            });
+            document.getElementById('cancelEditOrderModalBtn').addEventListener('click', () => {
+                document.getElementById('editOrderModal').classList.remove('open');
+            });
+
+            // Admin Reset All Data Modal
+            document.getElementById('openResetAllModalBtn').addEventListener('click', () => {
+                if (currentRole === 'admin') {
+                    document.getElementById('resetAllModal').classList.add('open');
+                }
+            });
+            document.getElementById('cancelResetAllBtn').addEventListener('click', () => {
+                document.getElementById('resetAllModal').classList.remove('open');
+            });
+            document.getElementById('confirmResetAllBtn').addEventListener('click', async () => {
+                if (currentRole !== 'admin') return;
+                const btn = document.getElementById('confirmResetAllBtn');
+                btn.disabled = true;
+
+                orders = [];
+                saveOrders();
+                document.getElementById('resetAllModal').classList.remove('open');
+                showToast('🔄 هەموو داتاکان سفر کرانەوە و نوێ کرانەوە!');
+                renderAll();
+
+                try {
+                    await supabaseRequest('/orders?id=neq.NULL_DUMMY', { method: 'DELETE' });
+                    for (const flv of flavors) {
+                        await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(flv.id)}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ available_stock: flv.total })
+                        });
+                    }
+                } catch (err) {}
+                btn.disabled = false;
+            });
+
             // Admin Add Staff Form
-            document.getElementById('addStaffForm').addEventListener('submit', (e) => {
+            document.getElementById('addStaffForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (currentRole !== 'admin') return;
 
@@ -2696,6 +3463,13 @@
                 input.value = '';
                 showToast(`✅ کارمەندی نوێ (${staffName}) زیاد کرا بۆ لیستی گەیاندن!`);
                 renderAdminManagementPanels();
+
+                try {
+                    await supabaseRequest('/staff', {
+                        method: 'POST',
+                        body: JSON.stringify({ name: staffName })
+                    });
+                } catch (err) {}
             });
 
             // Admin Test Overdue Alert Button
@@ -2719,15 +3493,13 @@
             document.getElementById('orderNameInput').addEventListener('input', () => document.getElementById('errOrderName').classList.remove('show'));
             document.getElementById('doorInput').addEventListener('input', () => document.getElementById('errDoor').classList.remove('show'));
 
-            // Background Watchdog: Checks every 15 seconds for 12h (2-min recurring alert) & 16h Admin alert
+            // Background Watchdog: Syncs with Supabase every 5 seconds & checks 12h/16h overdue alerts
             setInterval(() => {
                 if (currentRole) {
+                    syncWithSupabase(true);
                     checkOverdueTimers(false);
-                    if (currentRole === 'admin') {
-                        renderAdminDashboard();
-                    }
                 }
-            }, 15000);
+            }, 5000);
         })();
     </script>
 </body>
