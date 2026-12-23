@@ -1797,6 +1797,20 @@
                         </label>
                     </div>
 
+                    <div style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(34,197,94,0.35);display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                            <span style="font-size:0.86rem;font-weight:900;color:#4ade80;">✏️ دەستکاریکردنی نووسینی نامەی WhatsApp (هەر کاتێک ویستت)</span>
+                            <button type="button" id="resetWaTemplatesBtn" class="mini-action-btn" style="font-size:0.74rem;">↺ قاڵبی سەرەتا</button>
+                        </div>
+                        <label class="field-label" style="margin:0;font-size:0.8rem;">قاڵبی نامەی فرۆشتن:</label>
+                        <textarea id="cfgWaSaleTemplate" class="text-input" rows="8" style="font-size:0.82rem;line-height:1.5;"></textarea>
+                        <label class="field-label" style="margin:0;font-size:0.8rem;">قاڵبی نامەی هێنانەوە:</label>
+                        <textarea id="cfgWaReturnTemplate" class="text-input" rows="6" style="font-size:0.82rem;line-height:1.5;"></textarea>
+                        <div style="font-size:0.71rem;color:var(--text-muted);font-weight:700;line-height:1.6;" dir="ltr">
+                            Variables: {brand} {orderName} {flavorName} {carrier} {apartment} {floor} {door} {price} {departedDate} {departedTime} {returnedDate} {returnedTime} {elapsed} {charcoal} {grommets} {hose} {totalRevenue} {totalSold} {todayRevenue} {todayCount} {availFlavor} {totalFlavor} {totalAvail} {totalHookahs} {outCount} {vip} {recordedBy}
+                        </div>
+                    </div>
+
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
                         <button type="button" id="saveWhatsappCfgBtn" class="btn-submit" style="flex:2;min-width:150px;background:#22c55e;color:#052e16;">💾 پاشەکەوتکردنی WhatsApp</button>
                         <button type="button" id="testWhatsappMsgBtn" class="btn-cancel" style="flex:1;min-width:130px;border-color:#22c55e;color:#22c55e;">🧪 تاقیکردنەوەی نامە</button>
@@ -2272,8 +2286,37 @@
                 greenApiToken: '',
                 greenGroupId: '',
                 whatsappAutoOpen: false,
-                whatsappSendOnReturn: true
+                whatsappSendOnReturn: true,
+                whatsappSaleTemplate: '',
+                whatsappReturnTemplate: ''
             };
+
+            const DEFAULT_WA_SALE_TEMPLATE = [
+                '*{brand}*',
+                'ناوی کریار - ژمارەی ئۆردەر: *{orderName}*',
+                '',
+                'تامی نێرگەلە: *{flavorName}*',
+                '',
+                'کارماندی گەیاندن: *{carrier}*',
+                '',
+                'شۆنی کریار: بینای *{apartment}* | نهۆمی *{floor}* | دەرگای *{door}*',
+                '',
+                'کاتی ناردن: {departedDate} — {departedTime}',
+                '',
+                'کەرەستە: {charcoal} ڕەژوو + {grommets} لاستیک + {hose} سۆندە',
+                '',
+                'کۆی گشتی: *{totalRevenue}* ({totalSold} فرۆش)'
+            ].join('\n');
+
+            const DEFAULT_WA_RETURN_TEMPLATE = [
+                '*{brand}* — گەڕانەوەی نێرگەلە ✅',
+                'ناوی کریار - ژمارەی ئۆردەر: *{orderName}*',
+                'تامی نێرگەلە: *{flavorName}*',
+                'کارماندی گەیاندن: *{carrier}*',
+                'شۆنی کریار: بینای *{apartment}* | نهۆمی *{floor}* | دەرگای *{door}*',
+                'کاتی هێنانەوە: {returnedDate} — {returnedTime} ({elapsed})',
+                'کۆی بەردەست: *{totalAvail} / {totalHookahs}*'
+            ].join('\n');
             let appConfig = Object.assign({}, DEFAULT_APP_CONFIG);
             try {
                 const savedCfg = localStorage.getItem(CONFIG_KEY);
@@ -2390,6 +2433,10 @@
                     if (gGrpEl && document.activeElement !== gGrpEl) gGrpEl.value = appConfig.greenGroupId || '';
                     if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
                     if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
+                    const saleTplEl = document.getElementById('cfgWaSaleTemplate');
+                    const retTplEl = document.getElementById('cfgWaReturnTemplate');
+                    if (saleTplEl && document.activeElement !== saleTplEl) saleTplEl.value = appConfig.whatsappSaleTemplate || DEFAULT_WA_SALE_TEMPLATE;
+                    if (retTplEl && document.activeElement !== retTplEl) retTplEl.value = appConfig.whatsappReturnTemplate || DEFAULT_WA_RETURN_TEMPLATE;
                     updateWhatsappModeVisibility();
                 }
 
@@ -2559,49 +2606,57 @@
                 return { totalHookahs, outCount, totalAvail, flvCounts, todayOrdersCount: todayOrders.length, todayRevenue, totalSold: orders.length, totalRevenue, custCount, isVip, recordedBy };
             }
 
-            function buildSaleWhatsappMessage(ord) {
-                const st = getOrderWhatsappStats(ord);
-                const vipLine = st.isVip ? `👑 VIP (${st.custCount}یەمین داواکاری)` : `ئاسایی (${st.custCount}/3)`;
-                const brand = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
-                return [
-                    `🚀 *فرۆشتنی نوێی نێرگەلە — ${brand}*`,
-                    `━━━━━━━━━━━━━━`,
-                    `🧾 ناو / ژمارەی ئۆردەر: *${ord.orderName}*`,
-                    `🏅 پلەی موشتەری: ${vipLine}`,
-                    `💨 تامی نێرگەلە: *${ord.flavorName}*`,
-                    `👤 کارمەند (کێ بردی): *${ord.carrier}*`,
-                    `📍 شوێن: بینای *${ord.apartment}* | نهۆمی *${ord.floor}* | دەرگای *${ord.door}*`,
-                    `💵 نرخ: *${formatIQD(ord.price || PRICE_PER_HOOKAH)}*`,
-                    `🕒 کاتی ناردن: ${ord.departedDate} — ${ord.departedTime}`,
-                    `📦 کەرەستە: ${CHARCOAL_PER_HOOKAH} ڕەژوو + ${GROMMETS_PER_HOOKAH} لاستیک + ${HOSE_PER_HOOKAH} سۆندە`,
-                    `━━━━━━━━━━━━━━`,
-                    `📊 ماوە لە کۆگا (${ord.flavorName}): *${st.flvCounts.available} / ${st.flvCounts.total}*`,
-                    `🏪 کۆی بەردەست: *${st.totalAvail} / ${st.totalHookahs}* | لە دەرەوەن: *${st.outCount}*`,
-                    `📅 داهاتی ئەمڕۆ: *${formatIQD(st.todayRevenue)}* (${st.todayOrdersCount} نێرگەلە)`,
-                    `💰 کۆی گشتی داهات: *${formatIQD(st.totalRevenue)}* (${st.totalSold} فرۆش)`,
-                    `🛡️ تۆمارکرا لەلایەن: ${st.recordedBy}`
-                ].join('\n');
-            }
-
-            function buildReturnWhatsappMessage(ord) {
+            function renderWhatsappTemplate(tpl, ord) {
                 const st = getOrderWhatsappStats(ord);
                 const elapsed = formatElapsedDuration((ord.returnedAtMs || Date.now()) - parseOrderDepartedMs(ord));
                 const brand = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
-                return [
-                    `✅ *نێرگەلە گەڕایەوە مارکێت — ${brand}*`,
-                    `━━━━━━━━━━━━━━`,
-                    `🧾 ناو / ژمارەی ئۆردەر: *${ord.orderName}*`,
-                    `💨 تامی نێرگەلە: *${ord.flavorName}*`,
-                    `👤 کارمەند: *${ord.carrier}*`,
-                    `📍 شوێن: بینای *${ord.apartment}* | نهۆمی *${ord.floor}* | دەرگای *${ord.door}*`,
-                    `🕒 ڕۆیشتن: ${ord.departedDate} — ${ord.departedTime}`,
-                    `✓ هاتنەوە: ${ord.returnedDate || getTodayStr()} — ${ord.returnedTime || getNowTime12h()}`,
-                    `⏱️ ماوەی دەرەوە: *${elapsed}*`,
-                    `━━━━━━━━━━━━━━`,
-                    `📊 ماوە لە کۆگا (${ord.flavorName}): *${st.flvCounts.available} / ${st.flvCounts.total}*`,
-                    `🏪 کۆی بەردەست: *${st.totalAvail} / ${st.totalHookahs}* | لە دەرەوەن: *${st.outCount}*`,
-                    `🛡️ تۆمارکرا لەلایەن: ${st.recordedBy}`
-                ].join('\n');
+                const vipLine = st.isVip ? `👑 VIP (${st.custCount}یەمین داواکاری)` : `ئاسایی (${st.custCount}/3)`;
+                const vars = {
+                    brand,
+                    orderName: ord.orderName || '',
+                    flavorName: ord.flavorName || '',
+                    carrier: ord.carrier || '',
+                    apartment: ord.apartment || '',
+                    floor: ord.floor || '',
+                    door: ord.door || '',
+                    price: formatIQD(ord.price || PRICE_PER_HOOKAH),
+                    departedDate: ord.departedDate || '',
+                    departedTime: ord.departedTime || '',
+                    returnedDate: ord.returnedDate || getTodayStr(),
+                    returnedTime: ord.returnedTime || getNowTime12h(),
+                    elapsed,
+                    charcoal: String(CHARCOAL_PER_HOOKAH),
+                    grommets: String(GROMMETS_PER_HOOKAH),
+                    hose: String(HOSE_PER_HOOKAH),
+                    totalRevenue: formatIQD(st.totalRevenue),
+                    totalSold: String(st.totalSold),
+                    todayRevenue: formatIQD(st.todayRevenue),
+                    todayCount: String(st.todayOrdersCount),
+                    availFlavor: String(st.flvCounts.available),
+                    totalFlavor: String(st.flvCounts.total),
+                    totalAvail: String(st.totalAvail),
+                    totalHookahs: String(st.totalHookahs),
+                    outCount: String(st.outCount),
+                    vip: vipLine,
+                    recordedBy: st.recordedBy
+                };
+                return String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+            }
+
+            function buildSaleWhatsappMessage(ord) {
+                const tplEl = document.getElementById('cfgWaSaleTemplate');
+                const tpl = (waFormDirty && tplEl && tplEl.value.trim())
+                    ? tplEl.value
+                    : (appConfig.whatsappSaleTemplate || DEFAULT_WA_SALE_TEMPLATE);
+                return renderWhatsappTemplate(tpl, ord);
+            }
+
+            function buildReturnWhatsappMessage(ord) {
+                const tplEl = document.getElementById('cfgWaReturnTemplate');
+                const tpl = (waFormDirty && tplEl && tplEl.value.trim())
+                    ? tplEl.value
+                    : (appConfig.whatsappReturnTemplate || DEFAULT_WA_RETURN_TEMPLATE);
+                return renderWhatsappTemplate(tpl, ord);
             }
 
             async function sendWhatsappAutoBackground(message, payloadObj) {
@@ -4825,7 +4880,7 @@
                 waFormDirty = true;
                 updateWhatsappModeVisibility();
             });
-            ['cfgWhatsappNumber','cfgWhatsappApiKey','cfgWhatsappWebhookUrl','cfgGreenApiUrl','cfgGreenIdInstance','cfgGreenApiToken','cfgGreenGroupId','cfgWhatsappEnabled','cfgWhatsappAutoOpen','cfgWhatsappSendOnReturn'].forEach(id => {
+            ['cfgWhatsappNumber','cfgWhatsappApiKey','cfgWhatsappWebhookUrl','cfgGreenApiUrl','cfgGreenIdInstance','cfgGreenApiToken','cfgGreenGroupId','cfgWhatsappEnabled','cfgWhatsappAutoOpen','cfgWhatsappSendOnReturn','cfgWaSaleTemplate','cfgWaReturnTemplate'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('input', () => { waFormDirty = true; });
@@ -4877,6 +4932,8 @@
                 appConfig.greenIdInstance = gId;
                 appConfig.greenApiToken = gTok;
                 appConfig.greenGroupId = gGrp;
+                appConfig.whatsappSaleTemplate = (document.getElementById('cfgWaSaleTemplate').value || '').trim();
+                appConfig.whatsappReturnTemplate = (document.getElementById('cfgWaReturnTemplate').value || '').trim();
                 appConfig.whatsappAutoOpen = autoOpen;
                 appConfig.whatsappSendOnReturn = sendOnRet;
                 document.getElementById('cfgWhatsappNumber').value = norm;
@@ -4927,6 +4984,14 @@
                     btn.disabled = false;
                     btn.textContent = '🔍 هێنانی گرووپەکان';
                 }
+            });
+
+            document.getElementById('resetWaTemplatesBtn').addEventListener('click', () => {
+                if (!isSuperAdmin) return;
+                waFormDirty = true;
+                document.getElementById('cfgWaSaleTemplate').value = DEFAULT_WA_SALE_TEMPLATE;
+                document.getElementById('cfgWaReturnTemplate').value = DEFAULT_WA_RETURN_TEMPLATE;
+                showToast('↺ قاڵبەکان گەڕانەوە سەرەتا — پاشەکەوتی بکە.');
             });
 
             document.getElementById('greenGroupsSelect').addEventListener('change', (e) => {
