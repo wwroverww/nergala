@@ -1733,9 +1733,9 @@
                 </form>
                 <div id="adminLastSentNotifInfo" style="font-size:0.8rem;color:var(--text-muted);font-weight:800;"></div>
 
-                <div style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
+                <div id="sarokWhatsappConfigBox" class="hidden" style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                        <div style="font-size:0.98rem;font-weight:900;color:#22c55e;">📲 بەستنەوە بە WhatsApp (هەموو وردەکارییەکان)</div>
+                        <div style="font-size:0.98rem;font-weight:900;color:#22c55e;">👑📲 بەستنەوە بە WhatsApp (تەنها سەرۆک 9060)</div>
                         <span class="tag tag-in" id="waModeBadge">دۆخ: دەستی + خۆکار</span>
                     </div>
 
@@ -1756,8 +1756,16 @@
                             <input type="text" id="cfgGreenIdInstance" class="text-input" placeholder="idInstance (نموونە: 7103123456)" dir="ltr" autocomplete="off">
                             <input type="text" id="cfgGreenApiToken" class="text-input" placeholder="apiTokenInstance" dir="ltr" autocomplete="off">
                         </div>
-                        <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;line-height:1.5;">
-                            ئەم ٣ زانیارییە لە سایتی <code dir="ltr">green-api.com</code> دوای سکانکردنی QR Codeـەکە وەردەگریت.
+                        <div style="border-top:1px dashed var(--border-color);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+                            <label class="field-label" style="margin:0;color:#4ade80;">👥 یان ناردن بۆ گرووپی WhatsApp (ئارەزوومەندانە):</label>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input type="text" id="cfgGreenGroupId" class="text-input" placeholder="120363xxxxxxxx@g.us" dir="ltr" style="flex:2;min-width:180px;" autocomplete="off">
+                                <button type="button" id="fetchGreenGroupsBtn" class="mini-action-btn" style="border-color:#22c55e;color:#22c55e;padding:0 12px;font-size:0.84rem;">🔍 هێنانی گرووپەکان</button>
+                            </div>
+                            <select id="greenGroupsSelect" class="text-input hidden" style="padding:9px 10px;font-size:0.86rem;"></select>
+                            <div style="font-size:0.73rem;color:var(--text-muted);font-weight:700;">
+                                ئەگەر Group ID دابنێیت، نامەکان ڕاستەوخۆ دەچنە ناو گرووپەکە (لە بری ژمارەی تاکەکەسی).
+                            </div>
                         </div>
                     </div>
 
@@ -2262,6 +2270,7 @@
                 greenApiUrl: '',
                 greenIdInstance: '',
                 greenApiToken: '',
+                greenGroupId: '',
                 whatsappAutoOpen: false,
                 whatsappSendOnReturn: true
             };
@@ -2375,6 +2384,8 @@
                 if (gUrlEl && document.activeElement !== gUrlEl) gUrlEl.value = appConfig.greenApiUrl || '';
                 if (gIdEl && document.activeElement !== gIdEl) gIdEl.value = appConfig.greenIdInstance || '';
                 if (gTokEl && document.activeElement !== gTokEl) gTokEl.value = appConfig.greenApiToken || '';
+                const gGrpEl = document.getElementById('cfgGreenGroupId');
+                if (gGrpEl && document.activeElement !== gGrpEl) gGrpEl.value = appConfig.greenGroupId || '';
                 if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
                 if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
                 updateWhatsappModeVisibility();
@@ -2597,14 +2608,16 @@
                     const apiUrl = String(appConfig.greenApiUrl || '').trim().replace(/\/+$/, '');
                     const idInst = String(appConfig.greenIdInstance || '').trim();
                     const token = String(appConfig.greenApiToken || '').trim();
-                    if (!phone || !apiUrl || !idInst || !token) return { sent: false, reason: 'missing_greenapi' };
+                    const groupId = String(appConfig.greenGroupId || '').trim();
+                    const targetChatId = groupId ? (groupId.includes('@') ? groupId : `${groupId}@g.us`) : (phone ? `${phone}@c.us` : '');
+                    if (!targetChatId || !apiUrl || !idInst || !token) return { sent: false, reason: 'missing_greenapi' };
                     const endpoint = `${apiUrl}/waInstance${encodeURIComponent(idInst)}/sendMessage/${encodeURIComponent(token)}`;
                     try {
                         const res = await fetch(endpoint, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
-                                chatId: `${phone}@c.us`,
+                                chatId: targetChatId,
                                 message: message
                             })
                         });
@@ -2789,7 +2802,7 @@
                 const headers = Object.assign(baseHeaders, options.headers || {});
 
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 5000);
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
                 try {
                     const response = await fetch(SUPABASE_REST_URL + endpoint, Object.assign({}, options, { headers, signal: controller.signal }));
                     if (!response.ok) {
@@ -2800,7 +2813,7 @@
                     return text ? JSON.parse(text) : null;
                 } catch (err) {
                     if (err && err.name === 'AbortError') {
-                        throw new Error('Timeout (8s) - سێرڤەر وەڵامی نەداوە');
+                        throw new Error('Timeout (15s) - سێرڤەر وەڵامی نەداوە');
                     }
                     throw err;
                 } finally {
@@ -3374,13 +3387,16 @@
                     if (menuBtn) menuBtn.classList.remove('hidden');
                     if (menuSarokBtn) menuSarokBtn.classList.toggle('hidden', !isSuperAdmin);
                     const hintBar = document.getElementById('sarokDoubleTapHint');
+                    const waCfgBox = document.getElementById('sarokWhatsappConfigBox');
                     if (isSuperAdmin) {
                         sarokPanel.classList.remove('hidden');
+                        if (waCfgBox) waCfgBox.classList.remove('hidden');
                         fsBtn.classList.remove('hidden');
                         reorderBtn.classList.remove('hidden');
                         if (hintBar) hintBar.classList.remove('hidden');
                     } else {
                         sarokPanel.classList.add('hidden');
+                        if (waCfgBox) waCfgBox.classList.add('hidden');
                         fsBtn.classList.add('hidden');
                         reorderBtn.classList.add('hidden');
                         if (hintBar) hintBar.classList.add('hidden');
@@ -3391,6 +3407,8 @@
                     const menuBtn = document.getElementById('openAdminMenuBtn');
                     if (menuBtn) menuBtn.classList.add('hidden');
                     sarokPanel.classList.add('hidden');
+                    const waCfgBoxC = document.getElementById('sarokWhatsappConfigBox');
+                    if (waCfgBoxC) waCfgBoxC.classList.add('hidden');
                     fsBtn.classList.add('hidden');
                     reorderBtn.classList.add('hidden');
                     const hintBar = document.getElementById('sarokDoubleTapHint');
@@ -4421,6 +4439,7 @@
             // Initialize App
             buildAnimatedBanner('loginBannerText');
             buildAnimatedBanner('erestBannerText');
+            document.getElementById('lockedTodayDate').textContent = getTodayStr();
             initTheme();
             loadFlavorsAndCarriers();
             loadOrders();
@@ -4802,7 +4821,10 @@
             document.getElementById('cfgWhatsappMode').addEventListener('change', updateWhatsappModeVisibility);
 
             document.getElementById('saveWhatsappCfgBtn').addEventListener('click', async () => {
-                if (currentRole !== 'admin') return;
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ڕێکخستنی WhatsApp بگۆڕێت!');
+                    return;
+                }
                 const rawNum = document.getElementById('cfgWhatsappNumber').value.trim();
                 const norm = normalizeWhatsappNumber(rawNum);
                 const enabled = document.getElementById('cfgWhatsappEnabled').checked;
@@ -4812,11 +4834,12 @@
                 const gUrl = document.getElementById('cfgGreenApiUrl').value.trim().replace(/\/+$/, '');
                 const gId = document.getElementById('cfgGreenIdInstance').value.trim();
                 const gTok = document.getElementById('cfgGreenApiToken').value.trim();
+                const gGrp = document.getElementById('cfgGreenGroupId').value.trim();
                 const autoOpen = document.getElementById('cfgWhatsappAutoOpen').checked;
                 const sendOnRet = document.getElementById('cfgWhatsappSendOnReturn').checked;
 
-                if (enabled && mode !== 'webhook' && norm.length < 10) {
-                    showToast('⚠️ تکایە ژمارەیەکی دروستی WhatsApp بنووسە (نموونە: 07501234567)');
+                if (enabled && mode !== 'webhook' && !(mode === 'greenapi' && gGrp) && norm.length < 10) {
+                    showToast('⚠️ تکایە ژمارەیەکی دروستی WhatsApp یان Group ID بنووسە!');
                     return;
                 }
                 if (enabled && mode === 'greenapi' && (!gUrl.startsWith('https://') || !gId || !gTok)) {
@@ -4840,6 +4863,7 @@
                 appConfig.greenApiUrl = gUrl;
                 appConfig.greenIdInstance = gId;
                 appConfig.greenApiToken = gTok;
+                appConfig.greenGroupId = gGrp;
                 appConfig.whatsappAutoOpen = autoOpen;
                 appConfig.whatsappSendOnReturn = sendOnRet;
                 document.getElementById('cfgWhatsappNumber').value = norm;
@@ -4848,8 +4872,61 @@
                 showToast('✅ ڕێکخستنەکانی WhatsApp پاشەکەوت کران و بۆ هەموو ئامێرەکان هاوکات کران!');
             });
 
+            document.getElementById('fetchGreenGroupsBtn').addEventListener('click', async () => {
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ئەم کارە بکات!');
+                    return;
+                }
+                const apiUrl = document.getElementById('cfgGreenApiUrl').value.trim().replace(/\/+$/, '');
+                const idInst = document.getElementById('cfgGreenIdInstance').value.trim();
+                const token = document.getElementById('cfgGreenApiToken').value.trim();
+                if (!apiUrl.startsWith('https://') || !idInst || !token) {
+                    showToast('⚠️ یەکەم جار apiUrl و idInstance و apiTokenInstance پڕ بکەرەوە!');
+                    return;
+                }
+                const btn = document.getElementById('fetchGreenGroupsBtn');
+                const sel = document.getElementById('greenGroupsSelect');
+                btn.disabled = true;
+                btn.textContent = '⏳...';
+                try {
+                    const res = await fetch(`${apiUrl}/waInstance${encodeURIComponent(idInst)}/getChats/${encodeURIComponent(token)}`);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const chats = await res.json();
+                    const groups = Array.isArray(chats) ? chats.filter(c => String(c.id || '').endsWith('@g.us')) : [];
+                    if (groups.length === 0) {
+                        showToast('⚠️ هیچ گرووپێک نەدۆزرایەوە! دڵنیا بە ئەم ژمارەیە لەناو گرووپەکەدایە.');
+                        sel.classList.add('hidden');
+                    } else {
+                        sel.innerHTML = '<option value="">— گرووپێک هەڵبژێرە —</option>';
+                        groups.forEach(g => {
+                            const opt = document.createElement('option');
+                            opt.value = g.id;
+                            opt.textContent = `👥 ${g.name || g.id}`;
+                            sel.appendChild(opt);
+                        });
+                        sel.classList.remove('hidden');
+                        showToast(`✅ ${groups.length} گرووپ دۆزرایەوە! یەکێک هەڵبژێرە.`);
+                    }
+                } catch (e) {
+                    showToast('⚠️ نەتوانرا گرووپەکان بهێنرێن — دڵنیا بە زانیارییەکان ڕاستن.');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '🔍 هێنانی گرووپەکان';
+                }
+            });
+
+            document.getElementById('greenGroupsSelect').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    document.getElementById('cfgGreenGroupId').value = e.target.value;
+                    showToast('✅ گرووپەکە هەڵبژێردرا! ئێستا پاشەکەوتی بکە.');
+                }
+            });
+
             document.getElementById('testWhatsappMsgBtn').addEventListener('click', () => {
-                if (currentRole !== 'admin') return;
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ئەم کارە بکات!');
+                    return;
+                }
                 const sampleOrd = orders[0] || {
                     id: 'TEST_ORD',
                     flavorId: flavors[0] ? flavors[0].id : 'english',
