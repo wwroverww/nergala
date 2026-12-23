@@ -2306,6 +2306,7 @@
                 }
             }
 
+            let waFormDirty = false;
             function applyAppConfigToUI() {
                 // Brand title & colors
                 buildAnimatedBanner('loginBannerText');
@@ -2366,29 +2367,31 @@
 
                 applyCustomTexts();
 
-                const waNumEl = document.getElementById('cfgWhatsappNumber');
-                const waEnEl = document.getElementById('cfgWhatsappEnabled');
-                const waModeEl = document.getElementById('cfgWhatsappMode');
-                const waKeyEl = document.getElementById('cfgWhatsappApiKey');
-                const waHookEl = document.getElementById('cfgWhatsappWebhookUrl');
-                const waAutoEl = document.getElementById('cfgWhatsappAutoOpen');
-                const waRetEl = document.getElementById('cfgWhatsappSendOnReturn');
-                if (waNumEl && document.activeElement !== waNumEl) waNumEl.value = appConfig.whatsappNumber || '';
-                if (waEnEl) waEnEl.checked = appConfig.whatsappEnabled !== false;
-                if (waModeEl && document.activeElement !== waModeEl) waModeEl.value = appConfig.whatsappMode || 'manual';
-                if (waKeyEl && document.activeElement !== waKeyEl) waKeyEl.value = appConfig.whatsappApiKey || '';
-                if (waHookEl && document.activeElement !== waHookEl) waHookEl.value = appConfig.whatsappWebhookUrl || '';
-                const gUrlEl = document.getElementById('cfgGreenApiUrl');
-                const gIdEl = document.getElementById('cfgGreenIdInstance');
-                const gTokEl = document.getElementById('cfgGreenApiToken');
-                if (gUrlEl && document.activeElement !== gUrlEl) gUrlEl.value = appConfig.greenApiUrl || '';
-                if (gIdEl && document.activeElement !== gIdEl) gIdEl.value = appConfig.greenIdInstance || '';
-                if (gTokEl && document.activeElement !== gTokEl) gTokEl.value = appConfig.greenApiToken || '';
-                const gGrpEl = document.getElementById('cfgGreenGroupId');
-                if (gGrpEl && document.activeElement !== gGrpEl) gGrpEl.value = appConfig.greenGroupId || '';
-                if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
-                if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
-                updateWhatsappModeVisibility();
+                if (!waFormDirty) {
+                    const waNumEl = document.getElementById('cfgWhatsappNumber');
+                    const waEnEl = document.getElementById('cfgWhatsappEnabled');
+                    const waModeEl = document.getElementById('cfgWhatsappMode');
+                    const waKeyEl = document.getElementById('cfgWhatsappApiKey');
+                    const waHookEl = document.getElementById('cfgWhatsappWebhookUrl');
+                    const waAutoEl = document.getElementById('cfgWhatsappAutoOpen');
+                    const waRetEl = document.getElementById('cfgWhatsappSendOnReturn');
+                    if (waNumEl && document.activeElement !== waNumEl) waNumEl.value = appConfig.whatsappNumber || '';
+                    if (waEnEl) waEnEl.checked = appConfig.whatsappEnabled !== false;
+                    if (waModeEl && document.activeElement !== waModeEl) waModeEl.value = appConfig.whatsappMode || 'manual';
+                    if (waKeyEl && document.activeElement !== waKeyEl) waKeyEl.value = appConfig.whatsappApiKey || '';
+                    if (waHookEl && document.activeElement !== waHookEl) waHookEl.value = appConfig.whatsappWebhookUrl || '';
+                    const gUrlEl = document.getElementById('cfgGreenApiUrl');
+                    const gIdEl = document.getElementById('cfgGreenIdInstance');
+                    const gTokEl = document.getElementById('cfgGreenApiToken');
+                    if (gUrlEl && document.activeElement !== gUrlEl) gUrlEl.value = appConfig.greenApiUrl || '';
+                    if (gIdEl && document.activeElement !== gIdEl) gIdEl.value = appConfig.greenIdInstance || '';
+                    if (gTokEl && document.activeElement !== gTokEl) gTokEl.value = appConfig.greenApiToken || '';
+                    const gGrpEl = document.getElementById('cfgGreenGroupId');
+                    if (gGrpEl && document.activeElement !== gGrpEl) gGrpEl.value = appConfig.greenGroupId || '';
+                    if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
+                    if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
+                    updateWhatsappModeVisibility();
+                }
 
                 // Populate Sarok inputs if visible
                 if (isSuperAdmin) {
@@ -4818,7 +4821,17 @@
                 clearTimeout(waNotifHideTimeout);
             });
 
-            document.getElementById('cfgWhatsappMode').addEventListener('change', updateWhatsappModeVisibility);
+            document.getElementById('cfgWhatsappMode').addEventListener('change', () => {
+                waFormDirty = true;
+                updateWhatsappModeVisibility();
+            });
+            ['cfgWhatsappNumber','cfgWhatsappApiKey','cfgWhatsappWebhookUrl','cfgGreenApiUrl','cfgGreenIdInstance','cfgGreenApiToken','cfgGreenGroupId','cfgWhatsappEnabled','cfgWhatsappAutoOpen','cfgWhatsappSendOnReturn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', () => { waFormDirty = true; });
+                    el.addEventListener('change', () => { waFormDirty = true; });
+                }
+            });
 
             document.getElementById('saveWhatsappCfgBtn').addEventListener('click', async () => {
                 if (!isSuperAdmin) {
@@ -4867,6 +4880,7 @@
                 appConfig.whatsappAutoOpen = autoOpen;
                 appConfig.whatsappSendOnReturn = sendOnRet;
                 document.getElementById('cfgWhatsappNumber').value = norm;
+                waFormDirty = false;
                 updateWhatsappModeVisibility();
                 await saveAppConfigToSupabase();
                 showToast('✅ ڕێکخستنەکانی WhatsApp پاشەکەوت کران و بۆ هەموو ئامێرەکان هاوکات کران!');
@@ -4917,6 +4931,7 @@
 
             document.getElementById('greenGroupsSelect').addEventListener('change', (e) => {
                 if (e.target.value) {
+                    waFormDirty = true;
                     document.getElementById('cfgGreenGroupId').value = e.target.value;
                     showToast('✅ گرووپەکە هەڵبژێردرا! ئێستا پاشەکەوتی بکە.');
                 }
