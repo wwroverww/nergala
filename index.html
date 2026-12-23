@@ -2679,10 +2679,11 @@
                                 message: message
                             })
                         });
-                        if (res.ok) return { sent: true, via: 'Green-API' };
-                        return { sent: false, reason: 'http_' + res.status };
+                        if (res.ok) return { sent: true, via: 'Green-API (' + targetChatId + ')' };
+                        const errTxt = await res.text().catch(() => '');
+                        return { sent: false, reason: 'HTTP ' + res.status + (errTxt ? ': ' + errTxt.slice(0, 120) : '') };
                     } catch (e) {
-                        return { sent: false, reason: 'network' };
+                        return { sent: false, reason: e && e.message ? e.message : 'network' };
                     }
                 }
                 if (mode === 'callmebot') {
@@ -2731,7 +2732,10 @@
                     });
                     if (res.sent) {
                         showToast(`📲 نامەی WhatsApp بە خۆکاری نێردرا (${res.via})!`);
+                    } else if (res.reason && res.reason !== 'manual') {
+                        showToast(`⚠️ هەڵەی WhatsApp: ${res.reason}`);
                     }
+                    if (mode === 'greenapi' && res.sent) return;
                 }
 
                 if (!phone) {
@@ -5006,6 +5010,16 @@
                 if (!isSuperAdmin) {
                     showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ئەم کارە بکات!');
                     return;
+                }
+                const liveMode = document.getElementById('cfgWhatsappMode').value;
+                if (liveMode === 'greenapi') {
+                    appConfig.whatsappMode = 'greenapi';
+                    appConfig.whatsappEnabled = document.getElementById('cfgWhatsappEnabled').checked;
+                    appConfig.whatsappNumber = normalizeWhatsappNumber(document.getElementById('cfgWhatsappNumber').value.trim());
+                    appConfig.greenApiUrl = document.getElementById('cfgGreenApiUrl').value.trim().replace(/\/+$/, '');
+                    appConfig.greenIdInstance = document.getElementById('cfgGreenIdInstance').value.trim();
+                    appConfig.greenApiToken = document.getElementById('cfgGreenApiToken').value.trim();
+                    appConfig.greenGroupId = document.getElementById('cfgGreenGroupId').value.trim();
                 }
                 const sampleOrd = orders[0] || {
                     id: 'TEST_ORD',
