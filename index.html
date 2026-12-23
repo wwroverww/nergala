@@ -1742,11 +1742,25 @@
                     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                         <input type="tel" id="cfgWhatsappNumber" class="text-input" placeholder="نموونە: 07501234567 یان 9647501234567" dir="ltr" style="flex:2;min-width:200px;">
                         <select id="cfgWhatsappMode" class="text-input" style="flex:1;min-width:180px;">
+                            <option value="telegram">✈️ ناردنی خۆکار (Telegram — بێ سنوور و بەخۆڕایی)</option>
                             <option value="manual">📲 دوگمەی WhatsApp (بە ١ کلیک)</option>
                             <option value="greenapi">🟢 ناردنی خۆکار (Green-API — بەخۆڕایی)</option>
                             <option value="callmebot">🤖 ناردنی خۆکار (CallMeBot API)</option>
                             <option value="webhook">🔗 ناردنی خۆکار (Webhook)</option>
                         </select>
+                    </div>
+
+                    <div id="waTelegramBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(56,189,248,0.5);display:flex;flex-direction:column;gap:8px;">
+                        <div style="font-size:0.86rem;font-weight:900;color:#38bdf8;">✈️ ڕێکخستنی Telegram Bot (١٠٠٪ بەخۆڕایی، بێ سنوور و بۆ گرووپیش دەبێت)</div>
+                        <input type="text" id="cfgTgBotToken" class="text-input" placeholder="Bot Token (لە @BotFather وەری دەگریت)" dir="ltr" autocomplete="off">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input type="text" id="cfgTgChatId" class="text-input" placeholder="Chat ID (بۆ ٢+ ژمارە بە فاریزە جیایان بکەرەوە: 123, 456)" dir="ltr" style="flex:2;min-width:180px;" autocomplete="off">
+                            <button type="button" id="fetchTgChatsBtn" class="mini-action-btn" style="border-color:#38bdf8;color:#38bdf8;padding:0 12px;font-size:0.84rem;">🔍 هێنانی گرووپ / چات</button>
+                        </div>
+                        <select id="tgChatsSelect" class="text-input hidden" style="padding:9px 10px;font-size:0.86rem;"></select>
+                        <div style="font-size:0.74rem;color:var(--text-muted);font-weight:700;line-height:1.5;">
+                            بۆتەکە بکە ناو گرووپەکەت و نامەیەکی تێدا بنووسە (وەک <code dir="ltr">/start</code>)، پاشان دوگمەی <strong>🔍 هێنانی گرووپ / چات</strong> دابگرە.
+                        </div>
                     </div>
 
                     <div id="waGreenApiBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(34,197,94,0.45);display:flex;flex-direction:column;gap:8px;">
@@ -2285,6 +2299,8 @@
                 greenIdInstance: '',
                 greenApiToken: '',
                 greenGroupId: '',
+                tgBotToken: '',
+                tgChatId: '',
                 whatsappAutoOpen: false,
                 whatsappSendOnReturn: true,
                 whatsappSaleTemplate: '',
@@ -2431,6 +2447,10 @@
                     if (gTokEl && document.activeElement !== gTokEl) gTokEl.value = appConfig.greenApiToken || '';
                     const gGrpEl = document.getElementById('cfgGreenGroupId');
                     if (gGrpEl && document.activeElement !== gGrpEl) gGrpEl.value = appConfig.greenGroupId || '';
+                    const tgTokEl = document.getElementById('cfgTgBotToken');
+                    const tgChatEl = document.getElementById('cfgTgChatId');
+                    if (tgTokEl && document.activeElement !== tgTokEl) tgTokEl.value = appConfig.tgBotToken || '';
+                    if (tgChatEl && document.activeElement !== tgChatEl) tgChatEl.value = appConfig.tgChatId || '';
                     if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
                     if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
                     const saleTplEl = document.getElementById('cfgWaSaleTemplate');
@@ -2569,21 +2589,25 @@
             function updateWhatsappModeVisibility() {
                 const modeSel = document.getElementById('cfgWhatsappMode');
                 const mode = (modeSel ? modeSel.value : appConfig.whatsappMode) || 'manual';
+                const tgBox = document.getElementById('waTelegramBox');
                 const greenBox = document.getElementById('waGreenApiBox');
                 const callBox = document.getElementById('waCallMeBotBox');
                 const hookBox = document.getElementById('waWebhookBox');
                 const badge = document.getElementById('waModeBadge');
+                if (tgBox) tgBox.classList.toggle('hidden', mode !== 'telegram');
                 if (greenBox) greenBox.classList.toggle('hidden', mode !== 'greenapi');
                 if (callBox) callBox.classList.toggle('hidden', mode !== 'callmebot');
                 if (hookBox) hookBox.classList.toggle('hidden', mode !== 'webhook');
                 if (badge) {
-                    badge.textContent = mode === 'greenapi'
-                        ? 'دۆخ: خۆکار (Green-API)'
-                        : mode === 'callmebot'
-                            ? 'دۆخ: خۆکار (CallMeBot)'
-                            : mode === 'webhook'
-                                ? 'دۆخ: خۆکار (Webhook)'
-                                : 'دۆخ: دوگمەی WhatsApp';
+                    badge.textContent = mode === 'telegram'
+                        ? 'دۆخ: خۆکار (Telegram ✈️)'
+                        : mode === 'greenapi'
+                            ? 'دۆخ: خۆکار (Green-API)'
+                            : mode === 'callmebot'
+                                ? 'دۆخ: خۆکار (CallMeBot)'
+                                : mode === 'webhook'
+                                    ? 'دۆخ: خۆکار (Webhook)'
+                                    : 'دۆخ: دوگمەی WhatsApp';
                 }
             }
 
@@ -2662,6 +2686,33 @@
             async function sendWhatsappAutoBackground(message, payloadObj) {
                 const mode = appConfig.whatsappMode || 'manual';
                 const phone = normalizeWhatsappNumber(appConfig.whatsappNumber);
+                if (mode === 'telegram') {
+                    const tgToken = String(appConfig.tgBotToken || '').trim();
+                    const rawChats = String(appConfig.tgChatId || '').trim();
+                    const chatIds = rawChats.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+                    if (!tgToken || chatIds.length === 0) return { sent: false, reason: 'missing_telegram' };
+                    const cleanMsg = String(message || '').replace(/\*/g, '');
+                    const tgUrl = `https://api.telegram.org/bot${encodeURIComponent(tgToken)}/sendMessage`;
+                    try {
+                        const results = await Promise.all(chatIds.map(async (cid) => {
+                            const res = await fetch(tgUrl, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ chat_id: cid, text: cleanMsg })
+                            });
+                            if (res.ok) return { ok: true };
+                            const errTxt = await res.text().catch(() => '');
+                            return { ok: false, reason: `TG ${res.status} (${cid})` + (errTxt ? ': ' + errTxt.slice(0, 60) : '') };
+                        }));
+                        const okCount = results.filter(r => r.ok).length;
+                        if (okCount === chatIds.length) return { sent: true, via: `Telegram ✈️ (${okCount})` };
+                        if (okCount > 0) return { sent: true, via: `Telegram ✈️ (${okCount}/${chatIds.length})` };
+                        const firstErr = results.find(r => !r.ok);
+                        return { sent: false, reason: firstErr ? firstErr.reason : 'failed' };
+                    } catch (e) {
+                        return { sent: false, reason: e && e.message ? e.message : 'network' };
+                    }
+                }
                 if (mode === 'greenapi') {
                     const apiUrl = String(appConfig.greenApiUrl || '').trim().replace(/\/+$/, '');
                     const idInst = String(appConfig.greenIdInstance || '').trim();
@@ -2721,7 +2772,7 @@
                 const phone = normalizeWhatsappNumber(appConfig.whatsappNumber);
                 const mode = appConfig.whatsappMode || 'manual';
 
-                if (mode === 'greenapi' || mode === 'callmebot' || mode === 'webhook') {
+                if (mode === 'telegram' || mode === 'greenapi' || mode === 'callmebot' || mode === 'webhook') {
                     const st = ord ? getOrderWhatsappStats(ord) : null;
                     const res = await sendWhatsappAutoBackground(message, {
                         event: eventType || 'sale',
@@ -2735,7 +2786,7 @@
                     } else if (res.reason && res.reason !== 'manual') {
                         showToast(`⚠️ هەڵەی WhatsApp: ${res.reason}`);
                     }
-                    if (mode === 'greenapi' && res.sent) return;
+                    if ((mode === 'telegram' || mode === 'greenapi') && res.sent) return;
                 }
 
                 if (!phone) {
@@ -4884,7 +4935,7 @@
                 waFormDirty = true;
                 updateWhatsappModeVisibility();
             });
-            ['cfgWhatsappNumber','cfgWhatsappApiKey','cfgWhatsappWebhookUrl','cfgGreenApiUrl','cfgGreenIdInstance','cfgGreenApiToken','cfgGreenGroupId','cfgWhatsappEnabled','cfgWhatsappAutoOpen','cfgWhatsappSendOnReturn','cfgWaSaleTemplate','cfgWaReturnTemplate'].forEach(id => {
+            ['cfgWhatsappNumber','cfgWhatsappApiKey','cfgWhatsappWebhookUrl','cfgGreenApiUrl','cfgGreenIdInstance','cfgGreenApiToken','cfgGreenGroupId','cfgWhatsappEnabled','cfgWhatsappAutoOpen','cfgWhatsappSendOnReturn','cfgWaSaleTemplate','cfgWaReturnTemplate','cfgTgBotToken','cfgTgChatId'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     el.addEventListener('input', () => { waFormDirty = true; });
@@ -4907,10 +4958,16 @@
                 const gId = document.getElementById('cfgGreenIdInstance').value.trim();
                 const gTok = document.getElementById('cfgGreenApiToken').value.trim();
                 const gGrp = document.getElementById('cfgGreenGroupId').value.trim();
+                const tgTok = document.getElementById('cfgTgBotToken').value.trim();
+                const tgChat = document.getElementById('cfgTgChatId').value.trim();
                 const autoOpen = document.getElementById('cfgWhatsappAutoOpen').checked;
                 const sendOnRet = document.getElementById('cfgWhatsappSendOnReturn').checked;
 
-                if (enabled && mode !== 'webhook' && !(mode === 'greenapi' && gGrp) && norm.length < 10) {
+                if (enabled && mode === 'telegram' && (!tgTok || !tgChat)) {
+                    showToast('⚠️ تکایە Bot Token و Chat ID ی Telegram پڕ بکەرەوە!');
+                    return;
+                }
+                if (enabled && mode !== 'webhook' && mode !== 'telegram' && !(mode === 'greenapi' && gGrp) && norm.length < 10) {
                     showToast('⚠️ تکایە ژمارەیەکی دروستی WhatsApp یان Group ID بنووسە!');
                     return;
                 }
@@ -4936,6 +4993,8 @@
                 appConfig.greenIdInstance = gId;
                 appConfig.greenApiToken = gTok;
                 appConfig.greenGroupId = gGrp;
+                appConfig.tgBotToken = tgTok;
+                appConfig.tgChatId = tgChat;
                 appConfig.whatsappSaleTemplate = (document.getElementById('cfgWaSaleTemplate').value || '').trim();
                 appConfig.whatsappReturnTemplate = (document.getElementById('cfgWaReturnTemplate').value || '').trim();
                 appConfig.whatsappAutoOpen = autoOpen;
@@ -4990,6 +5049,69 @@
                 }
             });
 
+            document.getElementById('fetchTgChatsBtn').addEventListener('click', async () => {
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ئەم کارە بکات!');
+                    return;
+                }
+                const tok = document.getElementById('cfgTgBotToken').value.trim();
+                if (!tok) {
+                    showToast('⚠️ یەکەم جار Bot Token بنووسە!');
+                    return;
+                }
+                const btn = document.getElementById('fetchTgChatsBtn');
+                const sel = document.getElementById('tgChatsSelect');
+                btn.disabled = true;
+                btn.textContent = '⏳...';
+                try {
+                    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(tok)}/getUpdates`);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const data = await res.json();
+                    const seen = new Map();
+                    (data.result || []).forEach(u => {
+                        const msg = u.message || u.channel_post || u.my_chat_member || {};
+                        const chat = msg.chat;
+                        if (chat && chat.id != null && !seen.has(String(chat.id))) {
+                            const label = chat.title || chat.username || chat.first_name || String(chat.id);
+                            seen.set(String(chat.id), `${chat.type === 'private' ? '👤' : '👥'} ${label} (${chat.id})`);
+                        }
+                    });
+                    if (seen.size === 0) {
+                        showToast('⚠️ هیچ چات یان گرووپێک نەدۆزرایەوە! سەرەتا نامەیەک بنێرە بۆ بۆتەکە یان ناو گرووپەکە.');
+                        sel.classList.add('hidden');
+                    } else {
+                        sel.innerHTML = '<option value="">— گرووپ یان چات هەڵبژێرە —</option>';
+                        seen.forEach((label, id) => {
+                            const opt = document.createElement('option');
+                            opt.value = id;
+                            opt.textContent = label;
+                            sel.appendChild(opt);
+                        });
+                        sel.classList.remove('hidden');
+                        showToast(`✅ ${seen.size} چات/گرووپ دۆزرایەوە! یەکێک هەڵبژێرە.`);
+                    }
+                } catch (e) {
+                    showToast('⚠️ نەتوانرا بهێنرێت — دڵنیا بە Bot Token ڕاستە.');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '🔍 هێنانی گرووپ / چات';
+                }
+            });
+
+            document.getElementById('tgChatsSelect').addEventListener('change', (e) => {
+                const picked = String(e.target.value || '').trim();
+                if (!picked) return;
+                waFormDirty = true;
+                const inp = document.getElementById('cfgTgChatId');
+                const current = inp.value.split(/[,\s]+/).map(s => s.trim()).filter(Boolean);
+                if (!current.includes(picked)) {
+                    current.push(picked);
+                    inp.value = current.join(', ');
+                }
+                e.target.value = '';
+                showToast(`✅ زیادکرا (${current.length} چات/گرووپ)! پاشەکەوتی بکە.`);
+            });
+
             document.getElementById('resetWaTemplatesBtn').addEventListener('click', () => {
                 if (!isSuperAdmin) return;
                 waFormDirty = true;
@@ -5012,7 +5134,12 @@
                     return;
                 }
                 const liveMode = document.getElementById('cfgWhatsappMode').value;
-                if (liveMode === 'greenapi') {
+                if (liveMode === 'telegram') {
+                    appConfig.whatsappMode = 'telegram';
+                    appConfig.whatsappEnabled = document.getElementById('cfgWhatsappEnabled').checked;
+                    appConfig.tgBotToken = document.getElementById('cfgTgBotToken').value.trim();
+                    appConfig.tgChatId = document.getElementById('cfgTgChatId').value.trim();
+                } else if (liveMode === 'greenapi') {
                     appConfig.whatsappMode = 'greenapi';
                     appConfig.whatsappEnabled = document.getElementById('cfgWhatsappEnabled').checked;
                     appConfig.whatsappNumber = normalizeWhatsappNumber(document.getElementById('cfgWhatsappNumber').value.trim());
