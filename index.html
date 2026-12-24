@@ -136,7 +136,10 @@
             inset: 0;
             z-index: 9000;
             min-height: 100vh;
-            width: 100vw;
+            min-height: 100dvh;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -577,18 +580,76 @@
             line-height: 1;
         }
 
-        @media (max-width: 560px) {
+        @media (max-width: 640px) {
+            .login-wrapper {
+                padding: max(68px, env(safe-area-inset-top)) 16px max(68px, env(safe-area-inset-bottom)) 16px;
+                overflow-y: auto;
+            }
+            .ps-topbar {
+                top: max(14px, env(safe-area-inset-top));
+                left: 18px;
+                right: 18px;
+            }
+            .ps-bottombar {
+                bottom: max(16px, env(safe-area-inset-bottom));
+                left: 18px;
+                right: 18px;
+            }
+            .ps-stage {
+                gap: 22px;
+            }
+            .ps-heading h2 {
+                font-size: 1.48rem;
+            }
+            .ps-heading p {
+                font-size: 0.88rem;
+            }
+            .ps-selector-row {
+                gap: 0;
+            }
             .ps-nav-arrow {
-                width: 36px;
-                height: 36px;
-                font-size: 1.4rem;
+                display: none;
             }
             .role-selector {
-                gap: 18px;
+                width: 100%;
+                gap: 26px;
+                padding: 20px 6px;
             }
-            .ps-topbar, .ps-bottombar {
-                left: 16px;
-                right: 16px;
+            .role-btn {
+                transform: scale(0.88);
+                gap: 10px;
+                padding: 4px;
+            }
+            .role-btn.active {
+                transform: scale(1.1);
+            }
+            .role-btn .ps-avatar-ring {
+                width: 106px;
+                height: 106px;
+                padding: 4px;
+            }
+            .role-btn .ps-avatar-core svg {
+                width: 44px;
+                height: 44px;
+            }
+            .role-btn .ps-focus-chevron {
+                top: -22px;
+            }
+            .role-btn .ps-role-name {
+                font-size: 1.02rem;
+            }
+            .ps-selected-avatar {
+                width: 124px;
+                height: 124px;
+            }
+            .ps-selected-avatar-core svg {
+                width: 52px;
+                height: 52px;
+            }
+            .ps-password-view {
+                max-width: 100%;
+                padding: 0 8px;
+                gap: 14px;
             }
         }
 
@@ -1803,6 +1864,8 @@
             position: fixed;
             inset: 0;
             z-index: 99999;
+            height: 100vh;
+            height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: flex-start;
@@ -2065,27 +2128,45 @@
         @media (max-width: 720px) {
             #welcomeIntroOverlay {
                 align-items: flex-end;
-                padding-bottom: 92px;
+                padding-bottom: max(92px, calc(76px + env(safe-area-inset-bottom)));
             }
             .intro-bg-scene {
-                background-position: 68% 35%;
+                background-position: 78% 28%;
             }
             .intro-scrim {
                 background:
-                    linear-gradient(0deg, rgba(4, 4, 7, 0.94) 0%, rgba(4, 4, 7, 0.72) 42%, rgba(4, 4, 7, 0.18) 76%, rgba(4, 4, 7, 0.35) 100%);
+                    linear-gradient(0deg, rgba(4, 4, 7, 0.96) 0%, rgba(4, 4, 7, 0.80) 34%, rgba(4, 4, 7, 0.18) 68%, rgba(4, 4, 7, 0.32) 100%);
             }
             .intro-content {
                 max-width: 100%;
                 width: 100%;
-                padding: 0 24px 12px 24px;
+                padding: 0 22px 10px 22px;
+                align-items: flex-start;
+            }
+            .intro-brand-text {
+                font-size: clamp(2rem, 9.2vw, 2.75rem);
+                margin-top: 0;
+            }
+            .intro-welcome-en {
+                font-size: 0.96rem;
+                letter-spacing: 0.28em;
+                margin-top: 8px;
+            }
+            .intro-welcome-ku {
+                font-size: 0.94rem;
+                margin-top: 5px;
+            }
+            .intro-location-tag {
+                font-size: 0.78rem;
+                margin-top: 6px;
             }
             .intro-footer {
-                left: 24px;
-                right: 24px;
-                bottom: 24px;
+                left: 20px;
+                right: 20px;
+                bottom: max(18px, env(safe-area-inset-bottom));
             }
-            .intro-smoke-1 { width: 85vw; right: -8%; bottom: 38%; }
-            .intro-smoke-2 { width: 78vw; right: 4%; bottom: 48%; }
+            .intro-smoke-1 { width: 85vw; right: -8%; bottom: 42%; }
+            .intro-smoke-2 { width: 78vw; right: 4%; bottom: 52%; }
         }
     </style>
 </head>
@@ -4307,13 +4388,12 @@
                 });
 
                 document.getElementById('switchAccountBtn').addEventListener('click', () => {
-                    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+                    try {
+                        localStorage.removeItem(SESSION_KEY);
+                        localStorage.removeItem('erest_active_admin_tab_v1');
+                    } catch (e) {}
                     currentRole = null;
-                    document.body.classList.remove('role-casher', 'role-admin');
-                    document.getElementById('appContainer').classList.add('hidden');
-                    document.getElementById('loginScreen').classList.remove('hidden');
-                    passInput.value = '';
-                    errEl.classList.remove('show');
+                    window.location.reload();
                 });
 
                 try {
@@ -4394,7 +4474,12 @@
                 }
 
                 applyAppConfigToUI();
-                if (role === 'admin') switchAdminMenuTab('overview');
+                if (role === 'admin') {
+                    let savedTab = 'overview';
+                    try { savedTab = localStorage.getItem('erest_active_admin_tab_v1') || 'overview'; } catch (e) {}
+                    if (savedTab === 'sarok' && !isSuperAdmin) savedTab = 'overview';
+                    switchAdminMenuTab(savedTab);
+                }
                 renderAll();
                 syncWithSupabase(true);
                 checkOverdueTimers(true);
@@ -6556,6 +6641,7 @@
                     return;
                 }
                 activeAdminMenuTab = tab;
+                try { localStorage.setItem('erest_active_admin_tab_v1', tab); } catch (e) {}
 
                 document.querySelectorAll('#adminMenuDrawer .menu-nav-btn').forEach(b => {
                     b.classList.toggle('active', b.getAttribute('data-menu-tab') === tab);
@@ -6610,6 +6696,14 @@
                 const skipBtn = document.getElementById('introSkipBtn');
                 const brandEl = document.getElementById('introBrandTitle');
                 if (!overlay) return;
+                // If already logged in, skip intro immediately so refresh keeps the user right where they are
+                try {
+                    const existingSession = localStorage.getItem(SESSION_KEY);
+                    if (existingSession === 'casher' || existingSession === 'admin' || existingSession === 'sarok') {
+                        overlay.style.display = 'none';
+                        return;
+                    }
+                } catch (e) {}
                 if (brandEl && appConfig && appConfig.brandTitle) {
                     brandEl.textContent = appConfig.brandTitle;
                 }
